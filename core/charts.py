@@ -1,14 +1,17 @@
 """Every Plotly chart in the app. Each function takes data and returns a figure.
-Text and grid lines follow the light or dark theme by themselves. The colours set here must be readable on both."""
+Text and grid lines follow the light or dark theme by themselves. The colours set here must be readable on both.
+Green to red always means how harmful the air is. Blue and grey are for everything else."""
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from core.config import AQI_CATS, AQI_COLOR, AQI_EDGES, BLUE, CITIES, CITY_COLOR, GREY, MONTHS, NICE, RED, SAFE_PM25
+from core.config import AQI_CATS, AQI_COLOR, AQI_EDGES, AQI_INK, BAD, BLUE, CITIES, GOOD, GREY, MONTHS, NICE, PM25_EDGES, RED, SAFE_PM25, band
 
 SEQ = [[0, "#eef5fd"], [0.5, "#6aabf1"], [1, "#0e3d7e"]]            # one hue, light to dark
-DIV = [[0, "#257de0"], [0.5, "#f0efec"], [1, "#ec4647"]]            # blue - neutral - red
+DIV = [[0, AQI_COLOR[0]], [0.5, "#f0efec"], [1, AQI_COLOR[4]]]        # cleaner air - no link - dirtier air
+PM25_STOPS = [0, 45, 75, 105, 185, 300]                             # where each colour is pure: the middle of each PM2.5 category
+SHARE_STOPS = [0, 10, 25, 50, 75, 100]                              # the same colours for "% of days that are Poor"
 
 
 def _style(fig, title="", height=380, **kw):
@@ -52,9 +55,37 @@ def heat(t, title="", text=".0f", unit="", scale="seq", zmax=None, height=300, h
     return _style(fig, title, height, margin=dict(l=10, r=10, t=50 if title else 10, b=10))
 
 
+def harm_heat(t, title, unit, stops):
+    """City by month, on a smooth scale from green to red. The number is written in every cell."""
+    t = t.copy(); t.columns = [MONTHS[int(m) - 1] for m in t.columns]; top = stops[-1]
+    fig = go.Figure(go.Heatmap(z=t.values.astype(float), x=list(t.columns), y=list(t.index), colorscale=[[s / top, c] for s, c in zip(stops, AQI_COLOR)], zmin=0, zmax=top, xgap=3, ygap=3, showscale=False,
+                               hovertemplate="%{y}, %{x}: %{z:.0f}" + unit + "<extra></extra>"))
+    for y, row in t.iterrows():
+        for x, v in row.dropna().items():
+            fig.add_annotation(x=x, y=y, text=f"{v:.0f}", showarrow=False, font=dict(size=13, color=AQI_INK[int(np.abs(np.array(stops) - v).argmin())]))
+    fig.update_yaxes(autorange="reversed", showgrid=False); fig.update_xaxes(showgrid=False, type="category")
+    return _style(fig, title, 110 + 46 * len(t), margin=dict(l=10, r=10, t=50, b=10))
+
+
 def month_heat(t):
-    t = t.copy(); t.columns = [MONTHS[int(m) - 1] for m in t.columns]
-    return heat(t, "Average PM2.5 by month (µg/m³)", unit=" µg/m³", height=110 + 46 * len(t))
+    return harm_heat(t, "Average PM2.5 by month (µg/m³)", " µg/m³", PM25_STOPS)
+
+
+def _bands(fig, top):
+    """Pale green-to-red stripes behind a PM2.5 chart, one per official category."""
+    for lo, hi, c in zip(PM25_EDGES, PM25_EDGES[1:], AQI_COLOR):
+        if lo < top:
+            fig.add_hrect(y0=lo, y1=min(hi, top), fillcolor=c, opacity=.16, line_width=0, layer="below")
+    fig.update_yaxes(range=[0, top])
+
+
+def _harm_dots(fig, g, x, y, level, hover):
+    """One dot per day, coloured by that day's PM2.5 category."""
+    b = g[level].map(band)
+    for i, (cat, col) in enumerate(zip(AQI_CATS, AQI_COLOR)):
+        q = g[b == i]
+        if len(q):
+            fig.add_scattergl(x=q[x], y=q[y], name=cat, mode="markers", marker=dict(color=col, size=6, opacity=.65), text=q.city + ", " + q.day.dt.strftime("%d %b %Y"), hovertemplate="%{text}<br>" + hover + "<extra>" + cat + "</extra>")
 
 
 def category_share(d):
@@ -63,33 +94,33 @@ def category_share(d):
     for cat, col in zip(AQI_CATS, AQI_COLOR):
         fig.add_bar(y=s.index, x=s[cat], name=cat, orientation="h", marker=dict(color=col),
                     text=[f"{v:.0f}" if v >= 5 else "" for v in s[cat]], textposition="inside", insidetextanchor="middle", textangle=0,
-                    textfont=dict(color="#ffffff" if cat in ("Good", "Very Poor", "Severe") else "#222222"),
+                    textfont=dict(color=AQI_INK[AQI_CATS.index(cat)]),
                     hovertemplate="%{y}: " + cat + " on %{x:.1f}% of days<extra></extra>")
     fig.update_yaxes(autorange="reversed"); fig.update_xaxes(visible=False, range=[0, 100])
     return _legend_below(_style(fig, "Share of days in each AQI category (%)", 140 + 46 * len(s), barmode="stack"), -0.03)
 
 
 def trend(d, step):
-    """PM2.5 over time; one line per city."""
-    fig = go.Figure()
-    for c in [c for c in CITIES if c in set(d.city)]:
-        s = d[d.city == c].set_index("date").pm25
-        need = {"W": 4, "MS": 15, "YS": 240}[step]
-        r = s.resample(step).agg(["mean", "count"]); r = r["mean"].where(r["count"] >= need)
-        fig.add_scatter(x=r.index, y=r, name=c, mode="lines+markers" if step == "YS" else "lines", line=dict(color=CITY_COLOR[c], width=2), marker_size=8,
-                        hovertemplate="%{y:.0f} µg/m³")
-    fig.add_hline(y=SAFE_PM25, line=dict(color=RED, width=1, dash="dot"), annotation_text="Safe daily limit: 60", annotation_position="top left", annotation_font=dict(size=12, color="#ffffff"), annotation_bgcolor="#c93637")
-    fig.update_yaxes(title="PM2.5 (µg/m³)", rangemode="tozero")
-    return _legend_below(_style(fig, "PM2.5 over time", 430, hovermode="x unified"), -0.12)
+    """PM2.5 over time: one row per city, each bar coloured by how harmful that period was."""
+    cities = [c for c in CITIES if d[d.city == c].pm25.notna().any()]
+    fig = make_subplots(len(cities), 1, shared_xaxes=True, shared_yaxes="all", vertical_spacing=.2 / max(len(cities), 2), subplot_titles=[f"<b>{c}</b>" for c in cities])
+    need, top = {"W": 4, "MS": 15, "YS": 240}[step], SAFE_PM25
+    for i, c in enumerate(cities, 1):
+        r = d[d.city == c].set_index("date").pm25.resample(step).agg(["mean", "count"]); r = r["mean"].where(r["count"] >= need).dropna(); top = max(top, r.max() if len(r) else 0)
+        fig.add_bar(x=r.index, y=r, marker=dict(color=[AQI_COLOR[band(v)] for v in r], line_width=0, cornerradius=2), customdata=[AQI_CATS[band(v)] for v in r], row=i, col=1,
+                    text=[f"{v:.0f}" for v in r] if step == "YS" else None, textposition="outside", cliponaxis=False, **({} if step == "W" else dict(xperiod="M1" if step == "MS" else "M12", xperiodalignment="middle")),
+                    hovertemplate=c + ", " + {"W": "week ending %{x|%d %b %Y}", "MS": "%{x|%b %Y}", "YS": "%{x|%Y}"}[step] + "<br>%{y:.0f} µg/m³, %{customdata}<extra></extra>")
+        fig.add_hline(y=SAFE_PM25, line=dict(color="#7d8794", width=1.5, dash="dot"), row=i, col=1)
+    fig.update_annotations(x=0, xanchor="left", font_size=14)
+    fig.update_yaxes(range=[0, top * (1.25 if step == "YS" else 1.05)], nticks=4)
+    if step == "YS":
+        fig.update_xaxes(dtick="M12", tickformat="%Y", ticklabelmode="period")
+    return _style(fig, "PM2.5 over time (µg/m³)", 110 + 118 * len(cities), showlegend=False, bargap=.12, margin=dict(l=10, r=10, t=80, b=10))
 
 
 def poor_by_month(d):
-    t = d.dropna(subset=["poor"]).groupby(["city", "month"]).poor.mean().unstack(0) * 100
-    fig = go.Figure()
-    for c in [c for c in CITIES if c in t]:
-        fig.add_scatter(x=[MONTHS[m - 1] for m in t.index], y=t[c], name=c, mode="lines+markers", line=dict(color=CITY_COLOR[c], width=2), marker_size=8, hovertemplate="%{y:.0f}% of days")
-    fig.update_yaxes(title="% of days", rangemode="tozero")
-    return _legend_below(_style(fig, "How often is the air 'Poor or worse'?", 390, hovermode="x unified"), -0.12)
+    t = d.dropna(subset=["poor"]).pivot_table(index="city", columns="month", values="poor") * 100
+    return harm_heat(t.reindex([c for c in CITIES if c in t.index]), "How often is the air 'Poor or worse'? (% of days)", "% of days", SHARE_STOPS)
 
 
 def dominant(d, only_poor):
@@ -100,11 +131,9 @@ def dominant(d, only_poor):
 
 
 def scatter(d, x, y):
-    fig = go.Figure()
-    for c in [c for c in CITIES if c in set(d.city)]:
-        g = d[d.city == c].dropna(subset=[x, y]); g = g.sample(min(len(g), 700), random_state=1)
-        fig.add_scattergl(x=g[x], y=g[y], name=c, mode="markers", marker=dict(color=CITY_COLOR[c], size=6, opacity=.5),
-                          text=g.date.dt.strftime("%d %b %Y"), hovertemplate="%{text}<br>" + NICE[x] + " %{x:.1f}<br>" + NICE[y] + " %{y:.1f}<extra>" + c + "</extra>")
+    fig = go.Figure(); g = d.dropna(subset=[x, y])
+    g = pd.concat([q.sample(min(len(q), 700), random_state=1) for _, q in g.groupby("city")]) if len(g) else g
+    _harm_dots(fig, g.assign(day=g.date), x, y, y, NICE[x] + " %{x:.1f}<br>" + NICE[y] + " %{y:.1f}")
     fig.update_xaxes(title=NICE[x]); fig.update_yaxes(title=NICE[y])
     return _legend_below(_style(fig, f"{NICE[y]} against {NICE[x]}", 440))
 
@@ -121,9 +150,10 @@ def forecast(p):
     """Measured against forecast for one city."""
     q = p.set_index("target_date").asfreq("D")
     fig = go.Figure()
-    fig.add_scatter(x=q.index, y=q.pm25_actual, name="Measured", line=dict(color=GREY, width=2), hovertemplate="%{y:.0f} µg/m³")
+    fig.add_scatter(x=q.index, y=q.pm25_actual, name="Measured", line=dict(color="#7d8794", width=2), hovertemplate="%{y:.0f} µg/m³")
     fig.add_scatter(x=q.index, y=q.pm25_forecast, name="Forecast made a day earlier", line=dict(color=BLUE, width=2), hovertemplate="%{y:.0f} µg/m³")
-    fig.update_yaxes(title="PM2.5 (µg/m³)", rangemode="tozero"); fig.update_xaxes(rangeslider_visible=True, rangeslider_thickness=.08)
+    _bands(fig, float(q[["pm25_actual", "pm25_forecast"]].max().max()) * 1.06)
+    fig.update_yaxes(title="PM2.5 (µg/m³)"); fig.update_xaxes(rangeslider_visible=True, rangeslider_thickness=.08, showgrid=False)
     return _style(fig, "Forecast against reality", 430, hovermode="x unified")
 
 
@@ -131,18 +161,16 @@ def actual_vs_forecast(p):
     q = p.dropna(subset=["pm25_actual"]); m = float(max(q.pm25_actual.max(), q.pm25_forecast.max()))
     fig = go.Figure()
     fig.add_scatter(x=[0, m], y=[0, m], mode="lines", line=dict(color=GREY, dash="dot", width=1.5), name="Perfect forecast", hoverinfo="skip")
-    for c in [c for c in CITIES if c in set(q.city)]:
-        g = q[q.city == c]
-        fig.add_scattergl(x=g.pm25_actual, y=g.pm25_forecast, name=c, mode="markers", marker=dict(color=CITY_COLOR[c], size=6, opacity=.5),
-                          text=g.target_date.dt.strftime("%d %b %Y"), hovertemplate="%{text}<br>Measured %{x:.0f}<br>Forecast %{y:.0f}<extra>" + c + "</extra>")
+    _harm_dots(fig, q.assign(day=q.target_date), "pm25_actual", "pm25_forecast", "pm25_actual", "Measured %{x:.0f}<br>Forecast %{y:.0f}")
     fig.update_xaxes(title="Measured (µg/m³)"); fig.update_yaxes(title="Forecast (µg/m³)")
-    return _legend_below(_style(fig, "Each dot is one day", 460))
+    return _legend_below(_style(fig, "Each dot is one day, coloured by the real air", 460))
 
 
 def confusion(s, title):
     z = [[s["tn"], s["fp"]], [s["fn"], s["tp"]]]
     words = [["Correctly quiet", "False alarm"], ["Missed bad day", "Caught"]]
-    fig = go.Figure(go.Heatmap(z=z, x=["No warning", "Warning"], y=["Air was<br>fine", "Air was<br>Poor<br>or worse"], colorscale=[[0, "#eef5fd"], [1, "#6aabf1"]], showscale=False, xgap=4, ygap=4,
+    # Colour shows the kind of result: green is right, orange is a false alarm, red is a missed bad day.
+    fig = go.Figure(go.Heatmap(z=[[0, 1], [2, 3]], x=["No warning", "Warning"], y=["Air was<br>fine", "Air was<br>Poor<br>or worse"], colorscale=[[0, "#d5efdd"], [1 / 3, "#f9c796"], [2 / 3, "#f4a09f"], [1, "#86d3a2"]], zmin=0, zmax=3, showscale=False, xgap=4, ygap=4,
                                text=[[f"<b>{v:,}</b><br>{w}" for v, w in zip(a, b)] for a, b in zip(z, words)], texttemplate="%{text}", textfont=dict(size=14, color="#1b2430"),
                                hovertemplate="%{text}<extra></extra>"))
     fig.update_yaxes(autorange="reversed", showgrid=False); fig.update_xaxes(showgrid=False, side="bottom")
@@ -181,7 +209,7 @@ def diwali(t):
     fig = make_subplots(1, len(t), shared_yaxes=True, subplot_titles=list(t.index), horizontal_spacing=.02)
     for i, c in enumerate(t.index, 1):
         days = [int(k) for k in t.columns]
-        fig.add_bar(x=days, y=t.loc[c].values.astype(float), marker_color=[BLUE if k in (0, 1) else GREY for k in days], row=1, col=i,
+        fig.add_bar(x=days, y=t.loc[c].values.astype(float), marker_color=[AQI_COLOR[BAD] if k in (0, 1) else GREY for k in days], row=1, col=i,
                     hovertemplate=c + ", day %{x:+d}: %{y:+.0f}%<extra></extra>")
     fig.update_yaxes(title="% change", row=1, col=1); fig.update_xaxes(tickvals=[-3, 0, 3])
     return _style(fig, height=320, showlegend=False, margin=dict(l=10, r=10, t=40, b=10))
@@ -189,7 +217,7 @@ def diwali(t):
 
 def probability(prob, level):
     """One bar: how sure the model was, and where the alarm level sits."""
-    fig = go.Figure(go.Bar(x=[prob], y=[""], orientation="h", width=.5, marker=dict(color=RED if prob >= level else BLUE, cornerradius=4), hovertemplate="%{x:.1%}<extra></extra>"))
+    fig = go.Figure(go.Bar(x=[prob], y=[""], orientation="h", width=.5, marker=dict(color=AQI_COLOR[BAD if prob >= level else GOOD], cornerradius=4), hovertemplate="%{x:.1%}<extra></extra>"))
     fig.add_vline(x=level, line=dict(color="#7d8794", width=2, dash="dot"), annotation_text=f"Alarm level {level:.0%}", annotation_position="top")
     fig.update_xaxes(range=[0, 1], tickformat=".0%"); fig.update_yaxes(visible=False)
     return _style(fig, height=140, margin=dict(l=10, r=30, t=36, b=10), showlegend=False)
