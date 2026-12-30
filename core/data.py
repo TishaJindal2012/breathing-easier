@@ -34,6 +34,18 @@ def results() -> dict:
 
 
 @st.cache_data
+def results_2026() -> dict:
+    """The clean test (Notebook 6): the same locked models, run once on 2026."""
+    return json.loads((DATA / "model_results_2026.json").read_text(encoding="utf-8"))
+
+
+@st.cache_data
+def predictions_2026() -> pd.DataFrame:
+    p = pd.read_csv(DATA / "predictions_2026.csv", parse_dates=["target_date"])
+    return p.rename(columns={"actual": "poor_actual", "probability": "poor_probability", "naive": "naive_warning"})
+
+
+@st.cache_data
 def _tables() -> dict:
     return json.loads((DATA / "notebook_tables.json").read_text(encoding="utf-8"))
 
