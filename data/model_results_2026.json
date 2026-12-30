@@ -1,0 +1,196 @@
+{
+ "last_day": "2026-12-29",
+ "locked": {
+  "trees": 200,
+  "min_samples_leaf": 15,
+  "max_features": 0.4,
+  "C": 1,
+  "alarm_level": 0.7350746087802918,
+  "seed": 42,
+  "train_end": 2023
+ },
+ "result_2026": {
+  "forecast": {
+   "days": 1218,
+   "average PM2.5": 60.218537495971084,
+   "RMSE simple guess": 22.78550196802376,
+   "RMSE model": 18.062557183751913,
+   "better (%)": 20.727850502919942,
+   "MAE simple guess": 13.22982744188424,
+   "MAE model": 11.302875661964809,
+   "R\u00b2 model": 0.8518031845081029,
+   "likely range": [
+    12.46582387799367,
+    28.286250612390848
+   ]
+  },
+  "warning model": {
+   "days": 1221,
+   "bad days": 250,
+   "caught": 203,
+   "missed": 47,
+   "false alarms": 49,
+   "recall": 0.812,
+   "precision": 0.8055555555555556,
+   "ROC AUC": 0.9630525231719878
+  },
+  "warning simple guess": {
+   "days": 1221,
+   "bad days": 250,
+   "caught": 197,
+   "missed": 53,
+   "false alarms": 54,
+   "recall": 0.788,
+   "precision": 0.7848605577689243
+  },
+  "fewer mistakes than simple guess": 11,
+  "fewer mistakes, likely range": [
+   -5.0,
+   28.0
+  ],
+  "turning days": {
+   "turning days": 53,
+   "warned": 17,
+   "warnings on fine days": 33
+  }
+ },
+ "result_2024_2025": {
+  "forecast": {
+   "days": 3225,
+   "average PM2.5": 53.30555148878827,
+   "RMSE simple guess": 24.33095288788084,
+   "RMSE model": 20.439887134688,
+   "better (%)": 15.992245643330172,
+   "MAE simple guess": 11.687291221517768,
+   "MAE model": 10.071678046404886,
+   "R\u00b2 model": 0.896443872175707,
+   "likely range": [
+    7.452991326559686,
+    23.170205865352976
+   ]
+  },
+  "warning model": {
+   "days": 3267,
+   "bad days": 497,
+   "caught": 439,
+   "missed": 58,
+   "false alarms": 53,
+   "recall": 0.8832997987927566,
+   "precision": 0.8922764227642277,
+   "ROC AUC": 0.9879479040306822
+  },
+  "warning simple guess": {
+   "days": 3267,
+   "bad days": 497,
+   "caught": 424,
+   "missed": 73,
+   "false alarms": 73,
+   "recall": 0.8531187122736419,
+   "precision": 0.8531187122736419
+  },
+  "fewer mistakes than simple guess": 35,
+  "fewer mistakes, likely range": [
+   17.0,
+   53.0
+  ],
+  "turning days": {
+   "turning days": 73,
+   "warned": 30,
+   "warnings on fine days": 45
+  }
+ },
+ "city_forecast": {
+  "Delhi": {
+   "days": 348.0,
+   "average PM2.5": 101.02302564624733,
+   "RMSE simple guess": 38.19233880202919,
+   "RMSE model": 28.930175895166883,
+   "better (%)": 24.251363486464996
+  },
+  "Kolkata": {
+   "days": 345.0,
+   "average PM2.5": 50.68705408406805,
+   "RMSE simple guess": 12.78377897524975,
+   "RMSE model": 11.317686582995115,
+   "better (%)": 11.468380320819737
+  },
+  "Mumbai": {
+   "days": 170.0,
+   "average PM2.5": 32.38049181795713,
+   "RMSE simple guess": 8.673112188807464,
+   "RMSE model": 7.4254828931971515,
+   "better (%)": 14.385024296357674
+  },
+  "Chennai": {
+   "days": 69.0,
+   "average PM2.5": 42.56133969305244,
+   "RMSE simple guess": 8.233592090574817,
+   "RMSE model": 7.896028999042022,
+   "better (%)": 4.0998277279149065
+  },
+  "Bengaluru": {
+   "days": 286.0,
+   "average PM2.5": 42.87313300112551,
+   "RMSE simple guess": 13.34076341419417,
+   "RMSE model": 12.98909703379734,
+   "better (%)": 2.6360289098798395
+  }
+ },
+ "city_warning": {
+  "Delhi": {
+   "days": 354.0,
+   "bad days": 204.0,
+   "caught": 179.0,
+   "missed": 25.0,
+   "false alarms": 30.0,
+   "recall": 0.8774509803921569,
+   "precision": 0.8564593301435407,
+   "caught by simple guess": 176.0,
+   "false alarms, simple guess": 29.0
+  },
+  "Kolkata": {
+   "days": 350.0,
+   "bad days": 33.0,
+   "caught": 21.0,
+   "missed": 12.0,
+   "false alarms": 12.0,
+   "recall": 0.6363636363636364,
+   "precision": 0.6363636363636364,
+   "caught by simple guess": 16.0,
+   "false alarms, simple guess": 16.0
+  },
+  "Mumbai": {
+   "days": 145.0,
+   "bad days": 0.0,
+   "caught": 0.0,
+   "missed": 0.0,
+   "false alarms": 0.0,
+   "recall": NaN,
+   "precision": NaN,
+   "caught by simple guess": 0.0,
+   "false alarms, simple guess": 0.0
+  },
+  "Chennai": {
+   "days": 80.0,
+   "bad days": 1.0,
+   "caught": 0.0,
+   "missed": 1.0,
+   "false alarms": 3.0,
+   "recall": 0.0,
+   "precision": 0.0,
+   "caught by simple guess": 0.0,
+   "false alarms, simple guess": 2.0
+  },
+  "Bengaluru": {
+   "days": 292.0,
+   "bad days": 12.0,
+   "caught": 3.0,
+   "missed": 9.0,
+   "false alarms": 4.0,
+   "recall": 0.25,
+   "precision": 0.42857142857142855,
+   "caught by simple guess": 5.0,
+   "false alarms, simple guess": 7.0
+  }
+ }
+}
