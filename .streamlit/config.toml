@@ -1,10 +1,19 @@
+# Visitors can switch between these two with the "Dark mode" switch. Until they do, the site follows their device.
 [theme]
-base = "light"
+font = "sans-serif"
+
+[theme.light]
 primaryColor = "#1757ac"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f1f5fa"
 textColor = "#1b2430"
-font = "sans-serif"
+
+[theme.dark]
+primaryColor = "#2f7fe0"
+backgroundColor = "#0f1620"
+secondaryBackgroundColor = "#1a2431"
+textColor = "#e6ebf2"
+linkColor = "#7db4f5"
 
 [browser]
 gatherUsageStats = false
