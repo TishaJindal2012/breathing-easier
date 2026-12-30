@@ -74,7 +74,7 @@ python -m pytest -q
 streamlit_app.py         start here: page setup and menu
 app_pages/               one file per page
 core/
-  config.py              names, colours, paths
+  config.py              names, colours (green to red = how harmful), paths
   data.py                loads data and results, calculates scores
   features.py            builds the model's clues (same as Notebook 4)
   model.py               trains the warning model (same as Notebook 4)
