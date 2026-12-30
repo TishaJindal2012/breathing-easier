@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from core import charts, data, ui
-from core.config import CITIES, NICE, STATIONS
+from core.config import AQI_EDGES, CITIES, NICE, STATIONS, band
 
 STEPS = [("Collect", "35 hourly files from CPCB, 2019–2025"), ("Clean", "Remove sensor errors"), ("Make days", "Daily averages and AQI"), ("Explore", "Charts and tests"),
          ("Make clues", "31 features plus the city"), ("Train and choose", "On 2019–2023"), ("Test", "On 2024–2025, then once on 2026"), ("Use", "Forecast and warning")]
@@ -72,7 +72,9 @@ def page():
     with t4:
         s = data.table("city_summary")
         s.columns = ["Days", "Average PM2.5", "Middle PM2.5", "Worst day", "Middle AQI", "Days above safe limit (%)", "Poor or worse (%)"]
-        ui.table(s, "{:,.0f}")
+        ui.table(s, "{:,.0f}", {"Average PM2.5": band, "Middle PM2.5": band, "Worst day": band, "Middle AQI": lambda v: band(v, AQI_EDGES)})
+        ui.key()
+        st.caption("The AQI column uses the AQI limits instead: Good up to 50, Satisfactory up to 100, Moderate up to 200, Poor up to 300, Very Poor up to 400.")
         ui.chart(charts.category_share(d), "share_eda")
         ui.chart(charts.month_heat(data.month_profile(d)), "month_eda")
         ui.meaning(f"Delhi's problem is of a different size: {s.loc['Delhi', 'Poor or worse (%)']:.0f}% of its days are Poor or worse, against {s.loc['Kolkata', 'Poor or worse (%)']:.0f}% in Kolkata "

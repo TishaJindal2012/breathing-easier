@@ -2,7 +2,12 @@ import pandas as pd
 import streamlit as st
 
 from core import charts, data, ui
-from core.config import BLUE, CITIES, GREY, NICE, SAFE_PM25, SEASONS
+from core.config import AQI_CATS, AQI_COLOR, AQI_EDGES, BAD, CITIES, GOOD, GREY, NICE, SAFE_PM25, SEASONS, WARN, band
+
+
+def _share_tone(share):
+    """Colour for a share of bad days. Green: under 5%. Orange: 5% to 20%. Red: above 20%."""
+    return None if share != share else GOOD if share < .05 else WARN if share <= .2 else BAD
 
 
 def _filters(d):
@@ -39,14 +44,15 @@ def _replay(P, level):
     x, y, z = st.columns(3)
     with x, st.container(border=True):
         st.markdown(f"**What we knew on {r.date:%d %b %Y}**")
-        st.metric("AQI that day", num(r.aqi_f)); st.metric("PM2.5 that day", num(r.pm25_f, " µg/m³")); st.metric("PM2.5 that evening", num(r.pm25_eve, " µg/m³"))
+        ui.card("AQI that day", num(r.aqi_f), "rp1", tone=band(r.aqi_f, AQI_EDGES)); ui.card("PM2.5 that day", num(r.pm25_f, " µg/m³"), "rp2", tone=band(r.pm25_f)); ui.card("PM2.5 that evening", num(r.pm25_eve, " µg/m³"), "rp3", tone=band(r.pm25_eve))
     with y, st.container(border=True):
         st.markdown(f"**What the model said about {r.target_date:%d %b}**")
-        st.metric("Decision", "Warning" if r.warning else "No warning"); st.metric("Chance of a Poor day", f"{r.poor_probability:.0%}"); st.metric("PM2.5 forecast", num(r.pm25_forecast, " µg/m³"))
+        say = BAD if r.warning else GOOD
+        ui.card("Decision", "Warning" if r.warning else "No warning", "rp4", tone=say); ui.card("Chance of a Poor day", f"{r.poor_probability:.0%}", "rp5", tone=say); ui.card("PM2.5 forecast", num(r.pm25_forecast, " µg/m³"), "rp6", tone=band(r.pm25_forecast))
     with z, st.container(border=True):
         st.markdown(f"**What happened on {r.target_date:%d %b}**")
         ok = int(r.poor_actual) == int(r.warning)
-        st.metric("Air", "Poor or worse" if r.poor_actual else "Not Poor"); st.metric("Was the model right?", "Yes" if ok else "No"); st.metric("PM2.5 measured", num(r.pm25_actual, " µg/m³"))
+        ui.card("Air", "Poor or worse" if r.poor_actual else "Not Poor", "rp7", tone=BAD if r.poor_actual else GOOD); ui.card("Was the model right?", "Yes" if ok else "No", "rp8", tone=GOOD if ok else BAD); ui.card("PM2.5 measured", num(r.pm25_actual, " µg/m³"), "rp9", tone=band(r.pm25_actual))
     ui.chart(charts.probability(r.poor_probability, level), "prob")
 
 
@@ -57,15 +63,19 @@ def page():
     if f.pm25.notna().sum() == 0:
         st.warning("No readings match these filters. Choose at least one city and one season in the sidebar.")
         return
-    worst = f.loc[f.pm25.idxmax()]
-    ui.kpis([("Average PM2.5", f"{f.pm25.mean():.0f} µg/m³", "Average of all selected city-days."), ("Days above safe limit", ui.pct((f.pm25.dropna() > SAFE_PM25).mean()), "India's 24-hour limit for PM2.5 is 60 µg/m³."),
-             ("'Poor or worse' days", ui.pct(f.poor.mean()), "Days with AQI above 200."), ("Worst day", f"{worst.pm25:.0f} µg/m³", f"{worst.city}, {worst.date:%d %b %Y}")])
+    worst = f.loc[f.pm25.idxmax()]; avg = f.pm25.mean(); over = (f.pm25.dropna() > SAFE_PM25).mean(); poor = f.poor.mean()
+    rule = " Green: under 5% of days. Orange: 5% to 20%. Red: above 20%."
+    ui.kpis([("Average PM2.5", f"{avg:.0f} µg/m³", "Average of all selected city-days.", band(avg), AQI_CATS[band(avg)]), ("Days above safe limit", ui.pct(over), "India's 24-hour limit for PM2.5 is 60 µg/m³." + rule, _share_tone(over), "Over 60 µg/m³"),
+             ("'Poor or worse' days", ui.pct(poor), "Days with AQI above 200." + rule, _share_tone(poor), "AQI above 200"), ("Worst day", f"{worst.pm25:.0f} µg/m³", "The highest daily PM2.5 in this selection.", band(worst.pm25), f"{worst.city}, {worst.date:%d %b %Y}")])
+    ui.city_cards(f)
+    st.caption("Big number: average PM2.5. Thin strip: how the city's days split between the six AQI categories.")
+    ui.key()
 
     tabs = st.tabs(["Trends (filtered)", "Seasons (filtered)", "Causes (filtered)", "Correlations (filtered)", "Lockdown and Diwali", "Risk groups", "Replay a forecast"])
     with tabs[0]:
         step = {"Weekly": "W", "Monthly": "MS", "Yearly": "YS"}[st.segmented_control("Average by", ["Weekly", "Monthly", "Yearly"], default="Monthly", key="step") or "Monthly"]
         ui.chart(charts.trend(f, step), "trend")
-        st.caption("Periods with too few readings are left blank. With a season filter on, yearly points need 240 valid days and may disappear.")
+        st.caption("Dotted line: the safe daily limit, 60 µg/m³. Periods with too few readings are left blank. With a season filter on, yearly bars need 240 valid days and may disappear.")
         k = data.table("kruskal").query("data == 'Delhi'").set_index("difference between")
         ui.meaning(f"The same winter peaks return every year. In Delhi, seven years of data show no statistically significant change once the season is removed (p = {k.loc['year (season removed)', 'p (Holm-corrected)']:.2f}). "
                    "Mumbai's average nearly halved between 2023 and 2025, but that station has large gaps, so we would not call it a policy success without checking other stations.")
@@ -91,10 +101,11 @@ def page():
         sub = f[[x, "pm25"]].dropna()
         b.metric("Rank correlation in this selection", f"{sub.corr('spearman').iloc[0, 1]:+.2f}" if len(sub) > 30 else "–", help="Spearman. +1: rise together. −1: one rises, the other falls. 0: no link.")
         ui.chart(charts.scatter(f, x, "pm25"), "scatter")
-        st.caption("Up to 700 random days per city are drawn. The correlation uses all days in the selection. Mixing cities can change a correlation, so try one city at a time.")
+        st.caption("Each dot is one day, coloured by its PM2.5 category. Point at a dot to see the city. Up to 700 random days per city are drawn. The correlation uses all days in the selection. Mixing cities can change a correlation, so try one city at a time.")
         st.subheader("Weather and PM2.5, by city")
         season_out = st.toggle("Remove the season effect", value=False, key="deseason", help="Compares each day with the usual value for the same city and month.")
         t = data.weather_correlation(f, season_out).dropna(how="all")
+        st.caption("Green: PM2.5 is lower when this is higher. Red: PM2.5 is higher when this is higher.")
         if t.empty:
             st.info("Too few days in this selection. Each city needs at least 300.")
         else:
@@ -106,21 +117,21 @@ def page():
         st.caption("These results use fixed dates from Notebook 3, so the sidebar filters do not change them.")
         L = data.table("lockdown"); L = L[L.pollutant == "PM2.5"]
         piv = L.pivot(index="city", columns="window", values="change %").reindex(CITIES); piv.columns = ["Before lockdown (1 Jan–20 Mar)" if "before" in c else "During lockdown (25 Mar–31 May)" for c in piv.columns]
-        ui.chart(charts.grouped(piv, "PM2.5 in 2020 compared with other years (%)", "% change", [GREY, BLUE], "+.0f"), "lock")
+        ui.chart(charts.grouped(piv, "PM2.5 in 2020 compared with other years (%)", "% change", [GREY, AQI_COLOR[GOOD]], "+.0f"), "lock")
         dur = L[L.window.str.contains("lockdown")]; sig = dur[dur["p (Holm-corrected)"] < .05].city.tolist()
         ui.meaning(f"When most activity stopped, PM2.5 was {-dur['change %'].max():.0f}–{-dur['change %'].min():.0f}% lower than on the same dates in other years. The drop is statistically significant in {', '.join(sig[:-1])} and {sig[-1]}. "
                    "Delhi was already about 20% lower before the lockdown, so the lockdown may not deserve all the credit. Still, local action can work.")
         dw = data.table("diwali")
         st.subheader("Does Diwali show up?")
         ui.chart(charts.diwali(dw), "diwali")
-        ui.source("Notebook 3. Middle change across seven Diwalis, compared with the week before. Day 0 is Diwali.")
+        ui.source("Notebook 3. Middle change across seven Diwalis, compared with the week before. Day 0 is Diwali. Red bars: Diwali and the day after.")
         ui.meaning(f"Chennai jumps to about {1 + dw.loc['Chennai', '0'] / 100:.0f} times its normal level for one day, then recovers. In Delhi the rise stays for days, because Diwali falls at the start of winter smog and crop burning. The two effects cannot be separated here.")
     with tabs[5]:
         st.caption("From Notebook 5. The sidebar filters do not change these results.")
         pr = data.table("profiles"); hi, lo = pr.loc["High risk"], pr.loc["Lower risk"]
         st.markdown("We grouped every city-month by its pollution levels, without telling the computer what the groups are (K-Means clustering). Two clear groups appeared.")
-        ui.kpis([("High-risk months", f"{hi.months:.0f}", None), ("Their average PM2.5", f"{hi.pm25:.0f} µg/m³", None), ("Lower-risk months", f"{lo.months:.0f}", None), ("Their average PM2.5", f"{lo.pm25:.0f} µg/m³", None)])
-        ui.chart(charts.grouped(data.table("profile_counts").reindex(CITIES)[["High risk", "Lower risk"]], "Months in each group, 2019–2025", "Months", [BLUE, GREY]), "profiles")
+        ui.kpis([("High-risk months", f"{hi.months:.0f}", None, BAD), ("Their average PM2.5", f"{hi.pm25:.0f} µg/m³", None, band(hi.pm25)), ("Lower-risk months", f"{lo.months:.0f}", None, GOOD), ("Their average PM2.5", f"{lo.pm25:.0f} µg/m³", None, band(lo.pm25))])
+        ui.chart(charts.grouped(data.table("profile_counts").reindex(CITIES)[["High risk", "Lower risk"]], "Months in each group, 2019–2025", "Months", [AQI_COLOR[BAD], AQI_COLOR[GOOD]]), "profiles")
         ui.meaning(f"High-risk months have Poor air on {hi.poor:.0f}% of days, lower-risk months on {lo.poor:.0f}%. Almost all high-risk months are in Delhi and Kolkata. Chennai and Bengaluru have none.")
     with tabs[6]:
         _replay(P, R["alarm_level"])
