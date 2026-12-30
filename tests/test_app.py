@@ -1,6 +1,7 @@
 """Run from the repository root:  python -m pytest -q
 Checks that every page opens without errors and that the app's numbers equal the notebooks' numbers."""
 import sys
+import tomllib
 from pathlib import Path
 
 import pandas as pd
@@ -26,6 +27,21 @@ def test_whole_app_starts():
 @pytest.mark.parametrize("name", PAGES)
 def test_page_opens(name):
     assert not open_page(name).exception
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_theme_text_is_readable(mode):
+    """Both themes need text that stands out clearly from both backgrounds (contrast of 7 or more)."""
+    theme = tomllib.loads((ROOT / ".streamlit/config.toml").read_text())["theme"][mode]
+
+    def brightness(colour):
+        rgb = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in rgb]
+        return .2126 * r + .7152 * g + .0722 * b
+
+    for background in ("backgroundColor", "secondaryBackgroundColor"):
+        low, high = sorted([brightness(theme["textColor"]), brightness(theme[background])])
+        assert (high + .05) / (low + .05) >= 7
 
 
 def test_live_training_matches_notebook():
