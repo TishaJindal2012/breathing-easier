@@ -1,0 +1,184 @@
+{
+ "reg": {
+  "Naive: tomorrow = today": {
+   "RMSE (validation)": 25.307021792972595,
+   "RMSE (test)": 24.33095288788084,
+   "MSE (test)": 591.995268432277,
+   "MAE (test)": 11.687291221517768,
+   "R\u00b2 (test)": 0.8532638730749377,
+   "Better than naive (%)": 0.0
+  },
+  "Linear (Ridge)": {
+   "RMSE (validation)": 20.692342067643022,
+   "RMSE (test)": 20.63459756271287,
+   "MSE (test)": 425.78661657511583,
+   "MAE (test)": 10.673457049945444,
+   "R\u00b2 (test)": 0.8944615230148475,
+   "Better than naive (%)": 15.191987515659989
+  },
+  "Random Forest": {
+   "RMSE (validation)": 20.37315380267951,
+   "RMSE (test)": 20.439887134688,
+   "MSE (test)": 417.788986078784,
+   "MAE (test)": 10.071678046404886,
+   "R\u00b2 (test)": 0.896443872175707,
+   "Better than naive (%)": 15.992245643330172
+  },
+  "Gradient Boosting": {
+   "RMSE (validation)": 20.52927131119308,
+   "RMSE (test)": 21.30343327747106,
+   "MSE (test)": 453.83626940766135,
+   "MAE (test)": 10.48553292137393,
+   "R\u00b2 (test)": 0.887508938023518,
+   "Better than naive (%)": 12.443078675795615
+  }
+ },
+ "clf": {
+  "Naive: same as today": {
+   "Recall": 0.8531187122736419,
+   "Precision": 0.8531187122736419,
+   "F1": 0.8531187122736419,
+   "Accuracy": 0.9553106825834099,
+   "ROC AUC": NaN,
+   "Missed bad days": 73.0,
+   "False alarms": 73.0
+  },
+  "Logistic Regression": {
+   "Recall": 0.8832997987927566,
+   "Precision": 0.8922764227642277,
+   "F1": 0.8877654196157735,
+   "Accuracy": 0.9660238751147842,
+   "ROC AUC": 0.9879479040306822,
+   "Missed bad days": 58.0,
+   "False alarms": 53.0
+  },
+  "Random Forest": {
+   "Recall": 0.8913480885311871,
+   "Precision": 0.878968253968254,
+   "F1": 0.8851148851148851,
+   "Accuracy": 0.9647995102540557,
+   "ROC AUC": 0.9881229615962925,
+   "Missed bad days": 54.0,
+   "False alarms": 61.0
+  },
+  "Gradient Boosting": {
+   "Recall": 0.9074446680080482,
+   "Precision": 0.8623326959847036,
+   "F1": 0.884313725490196,
+   "Accuracy": 0.9638812366085093,
+   "ROC AUC": 0.9893781461331164,
+   "Missed bad days": 46.0,
+   "False alarms": 72.0
+  }
+ },
+ "chosen_reg": "Random Forest",
+ "chosen_clf": "Logistic Regression",
+ "ci_reg": [
+  7.4529913265596965,
+  23.170205865352976
+ ],
+ "turn": {
+  "turning_days": 73,
+  "caught": 30,
+  "warnings": 45
+ },
+ "alarm_level": 0.7350746087802918,
+ "city_reg": {
+  "Delhi": {
+   "test days": 636,
+   "mean PM2.5": 131.2268226887638,
+   "RMSE naive": 50.32227609365576,
+   "RMSE model": 41.97653667170525,
+   "better (%)": 16.58458255429086
+  },
+  "Kolkata": {
+   "test days": 704,
+   "mean PM2.5": 50.28774717785318,
+   "RMSE naive": 13.608377427620052,
+   "RMSE model": 11.391381203674651,
+   "better (%)": 16.291407522587566
+  },
+  "Mumbai": {
+   "test days": 578,
+   "mean PM2.5": 25.629405246672896,
+   "RMSE naive": 7.477095819040716,
+   "RMSE model": 6.446506012844782,
+   "better (%)": 13.783290078635835
+  },
+  "Chennai": {
+   "test days": 650,
+   "mean PM2.5": 29.324478981605097,
+   "RMSE naive": 10.828347700594305,
+   "RMSE model": 9.582056942825956,
+   "better (%)": 11.509519201160746
+  },
+  "Bengaluru": {
+   "test days": 657,
+   "mean PM2.5": 29.1824394786294,
+   "RMSE naive": 9.534114815012712,
+   "RMSE model": 8.867758751181949,
+   "better (%)": 6.989175993365404
+  }
+ },
+ "city_clf": {
+  "Delhi": {
+   "test days": 645.0,
+   "bad days": 376.0,
+   "caught by model": 348.0,
+   "caught by naive": 332.0,
+   "false alarms": 33.0,
+   "recall": 0.925531914893617,
+   "precision": 0.9133858267716536
+  },
+  "Kolkata": {
+   "test days": 711.0,
+   "bad days": 110.0,
+   "caught by model": 89.0,
+   "caught by naive": 88.0,
+   "false alarms": 16.0,
+   "recall": 0.8090909090909091,
+   "precision": 0.8476190476190476
+  },
+  "Mumbai": {
+   "test days": 592.0,
+   "bad days": 0.0,
+   "caught by model": 0.0,
+   "caught by naive": 0.0,
+   "false alarms": 0.0,
+   "recall": NaN,
+   "precision": NaN
+  },
+  "Chennai": {
+   "test days": 665.0,
+   "bad days": 8.0,
+   "caught by model": 1.0,
+   "caught by naive": 3.0,
+   "false alarms": 3.0,
+   "recall": 0.125,
+   "precision": 0.25
+  },
+  "Bengaluru": {
+   "test days": 654.0,
+   "bad days": 3.0,
+   "caught by model": 1.0,
+   "caught by naive": 1.0,
+   "false alarms": 1.0,
+   "recall": 0.3333333333333333,
+   "precision": 0.5
+  }
+ },
+ "imp_r": {
+  "PM2.5 today and recent days": 54.97808784071857,
+  "Other pollutants and AQI": 5.334612043309154,
+  "Wind and humidity": 0.40141254598110354,
+  "Season, weekend, Diwali": 0.12603251092816414,
+  "City": 0.011433839690748293
+ },
+ "imp_c": {
+  "PM2.5 today and recent days": 0.20664064504879032,
+  "Other pollutants and AQI": 0.40575868125943726,
+  "Wind and humidity": 0.003777096715526218,
+  "Season, weekend, Diwali": 0.004445863680085871,
+  "City": 0.019507506404260105
+ }
+}
