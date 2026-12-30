@@ -1,0 +1,96 @@
+"""Run from the repository root:  python -m pytest -q
+Checks that every page opens without errors and that the app's numbers equal the notebooks' numbers."""
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from streamlit.testing.v1 import AppTest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from core import data                                       # noqa: E402
+from core.config import CITIES                             # noqa: E402
+
+PAGES = ["overview", "data_workflow", "model_method", "results", "dashboard", "journey", "conclusion"]
+
+
+def open_page(name):
+    return AppTest.from_string(f"import sys; sys.path.insert(0, {str(ROOT)!r})\nfrom app_pages import {name}\n{name}.page()", default_timeout=120).run()
+
+
+def test_whole_app_starts():
+    assert not AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=120).run().exception
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_page_opens(name):
+    assert not open_page(name).exception
+
+
+def test_live_training_matches_notebook():
+    at = open_page("model_method"); at.button[0].click().run()
+    assert not at.exception and at.success and "exactly" in at.success[0].value
+
+
+@pytest.mark.parametrize("city", CITIES)
+def test_dashboard_filters(city):
+    at = open_page("dashboard")
+    at.multiselect(key="f_city").set_value([city]).run(); assert not at.exception
+    at.slider(key="f_years").set_value((2020, 2020)).run(); assert not at.exception
+    at.multiselect(key="f_season").set_value(["Monsoon"]).run(); assert not at.exception
+    for kind in at.selectbox(key="rp_kind").options:
+        at.selectbox(key="rp_city").set_value(city); at.selectbox(key="rp_kind").set_value(kind).run(); assert not at.exception
+
+
+def test_dashboard_every_reading_and_empty_filters():
+    at = open_page("dashboard")
+    for x in ["pm10", "no2", "co", "o3", "so2", "nh3", "ws", "rh", "temp"]:
+        at.selectbox(key="sc_x").set_value(x).run(); assert not at.exception, x
+    at.toggle(key="deseason").set_value(True).run(); assert not at.exception
+    at.toggle(key="only_poor").set_value(False).run(); assert not at.exception
+    at.multiselect(key="f_city").set_value([]).run(); assert not at.exception and at.warning
+
+
+@pytest.mark.parametrize("city", ["All five cities"] + CITIES)
+def test_results_city_choices(city):
+    at = open_page("results")
+    at.selectbox(key="cm_city").set_value(city); at.selectbox(key="alarm_city").set_value(city)
+    for level in (0.05, 0.5, 0.99):
+        at.slider(key="alarm").set_value(level).run(); assert not at.exception
+
+
+def test_warnings_match_notebook():
+    p, r = data.predictions(), data.results()
+    for flag, name in ((p.warning, r["chosen_clf"]), (p.naive_warning, "Naive: same as today"), (p.poor_probability >= round(r["alarm_level"], 3), r["chosen_clf"])):
+        s, want = data.scores(p.poor_actual, flag), r["clf"][name]
+        assert (s["fn"], s["fp"]) == (want["Missed bad days"], want["False alarms"])
+        assert s["recall"] == pytest.approx(want["Recall"]) and s["precision"] == pytest.approx(want["Precision"])
+    for c, want in r["city_clf"].items():
+        s = data.scores(p[p.city == c].poor_actual, p[p.city == c].warning)
+        assert (s["tp"], s["fp"]) == (want["caught by model"], want["false alarms"])
+
+
+def test_forecast_error_matches_notebook():
+    """Six test days have PM2.5 but no AQI. The notebook scored them, but its predictions file leaves them out."""
+    r = data.results(); d = data.daily(); rmse = lambda a, b: ((a - b) ** 2).mean() ** .5
+    tomorrow = (d.date + pd.Timedelta(days=1)).dt.year
+    full = d[d.pm25_f.notna() & d.aqi_f.notna() & d.pm25_next.notna() & tomorrow.between(2024, 2025)]
+    assert rmse(full.pm25_next, full.pm25_f) == pytest.approx(r["reg"]["Naive: tomorrow = today"]["RMSE (test)"], rel=1e-9)
+    p = data.predictions().dropna(subset=["pm25_actual"])
+    assert len(full) - len(p) == 6
+    assert rmse(p.pm25_actual, p.pm25_forecast) == pytest.approx(r["reg"][r["chosen_reg"]]["RMSE (test)"], rel=2e-3)
+
+
+def test_city_summary_matches_notebook():
+    d, t = data.daily(), data.table("city_summary")
+    for c in CITIES:
+        g = d[d.city == c]
+        assert g.pm25.count() == t.loc[c, "days"] and g.pm25.mean() == pytest.approx(t.loc[c, "mean_pm25"], abs=.051)
+        assert g.poor.mean() * 100 == pytest.approx(t.loc[c, "poor_or_worse_pct"], abs=.051)
+
+
+def test_weather_correlation_matches_notebook():
+    d = data.daily(); raw, adj = data.weather_correlation(d, False), data.weather_correlation(d, True)
+    assert raw.loc["Delhi", "Temperature"] == pytest.approx(-.55, abs=.006) and adj.loc["Delhi", "Temperature"] == pytest.approx(.01, abs=.006)
+    assert raw.loc["Kolkata", "Wind speed"] == pytest.approx(-.54, abs=.006) and adj.loc["Bengaluru", "Humidity"] == pytest.approx(-.41, abs=.006)
