@@ -14,7 +14,7 @@ h2 {letter-spacing: -0.01em; margin-top: 1.2rem;}
 [data-testid="stVerticalBlockBorderWrapper"] .stMarkdown p {max-width: none;}
 .steps {list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 1rem 0 !important; padding: 0 !important;}
 @media (max-width: 700px) {.steps {grid-template-columns: repeat(2, 1fr);}}
-.steps li {background: #eaf2fc; border-radius: 8px; padding: 12px; margin: 0 !important; display: flex; flex-direction: column; gap: 4px; line-height: 1.35; font-size: .92rem;}
+.steps li {background: color-mix(in srgb, #257de0 12%, transparent); border-radius: 8px; padding: 12px; margin: 0 !important; display: flex; flex-direction: column; gap: 4px; line-height: 1.35; font-size: .92rem;}
 .steps li:last-child {background: #1757ac; color: #fff;}
 .steps span {font-size: .84rem;}
 </style>

@@ -1,4 +1,5 @@
-"""Every Plotly chart in the app. Each function takes data and returns a figure."""
+"""Every Plotly chart in the app. Each function takes data and returns a figure.
+Text and grid lines follow the light or dark theme by themselves. The colours set here must be readable on both."""
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -60,7 +61,7 @@ def category_share(d):
     s = (pd.crosstab(d.city, d.category, normalize="index") * 100).reindex(columns=AQI_CATS, fill_value=0).reindex([c for c in CITIES if c in set(d.city)])
     fig = go.Figure()
     for cat, col in zip(AQI_CATS, AQI_COLOR):
-        fig.add_bar(y=s.index, x=s[cat], name=cat, orientation="h", marker=dict(color=col, line=dict(color="white", width=1.5)),
+        fig.add_bar(y=s.index, x=s[cat], name=cat, orientation="h", marker=dict(color=col),
                     text=[f"{v:.0f}" if v >= 5 else "" for v in s[cat]], textposition="inside", insidetextanchor="middle", textangle=0,
                     textfont=dict(color="#ffffff" if cat in ("Good", "Very Poor", "Severe") else "#222222"),
                     hovertemplate="%{y}: " + cat + " on %{x:.1f}% of days<extra></extra>")
@@ -77,7 +78,7 @@ def trend(d, step):
         r = s.resample(step).agg(["mean", "count"]); r = r["mean"].where(r["count"] >= need)
         fig.add_scatter(x=r.index, y=r, name=c, mode="lines+markers" if step == "YS" else "lines", line=dict(color=CITY_COLOR[c], width=2), marker_size=8,
                         hovertemplate="%{y:.0f} µg/m³")
-    fig.add_hline(y=SAFE_PM25, line=dict(color=RED, width=1, dash="dot"), annotation_text="Safe daily limit: 60", annotation_position="top left", annotation_font_size=12, annotation_bgcolor="rgba(255,255,255,.85)")
+    fig.add_hline(y=SAFE_PM25, line=dict(color=RED, width=1, dash="dot"), annotation_text="Safe daily limit: 60", annotation_position="top left", annotation_font=dict(size=12, color="#ffffff"), annotation_bgcolor="#c93637")
     fig.update_yaxes(title="PM2.5 (µg/m³)", rangemode="tozero")
     return _legend_below(_style(fig, "PM2.5 over time", 430, hovermode="x unified"), -0.12)
 
@@ -189,6 +190,6 @@ def diwali(t):
 def probability(prob, level):
     """One bar: how sure the model was, and where the alarm level sits."""
     fig = go.Figure(go.Bar(x=[prob], y=[""], orientation="h", width=.5, marker=dict(color=RED if prob >= level else BLUE, cornerradius=4), hovertemplate="%{x:.1%}<extra></extra>"))
-    fig.add_vline(x=level, line=dict(color="#1b2430", width=2, dash="dot"), annotation_text=f"Alarm level {level:.0%}", annotation_position="top")
+    fig.add_vline(x=level, line=dict(color="#7d8794", width=2, dash="dot"), annotation_text=f"Alarm level {level:.0%}", annotation_position="top")
     fig.update_xaxes(range=[0, 1], tickformat=".0%"); fig.update_yaxes(visible=False)
     return _style(fig, height=140, margin=dict(l=10, r=30, t=36, b=10), showlegend=False)
