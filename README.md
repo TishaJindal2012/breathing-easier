@@ -1,0 +1,115 @@
+# Breathing Easier: forecasting Poor air-quality days in Indian metros
+
+A Streamlit website that tells the full story of our Business Analytics project and lets you explore the data.
+
+**Question:** can a city, hospital, school or company get a reliable bad-air warning one day earlier, using data the government already publishes?
+
+**Problem → Dataset → Workflow → Method → Model → Results → Insights → Impact**
+
+## Results on 2024–2025 (years the model never learned from)
+
+| | Our model | Simple guess ("same as today") |
+|---|---|---|
+| Bad-air days caught (recall) | **88%** | 85% |
+| Warnings that were right (precision) | **89%** | 85% |
+| Missed bad days | **58** | 73 |
+| False alarms | **53** | 73 |
+| PM2.5 forecast error (RMSE, µg/m³) | **20.4** (16% lower) | 24.3 |
+
+**Please read these with care.** The likely range for the 16% is about 7% to 23%. The warning is proven for Delhi and Kolkata only: Chennai and Bengaluru had 11 bad days in total, and Mumbai had none. We looked at the test years twice, because we added evening readings after the first result.
+
+## Pages
+
+| Page | What you will find |
+|---|---|
+| Overview | The problem, objectives, challenges and headline results |
+| Dataset and workflow | Source, cleaning, feature engineering, first charts |
+| Model and method | Models compared, time-based validation, settings, feature importance, live training |
+| Results | Metrics, confusion matrices, forecast against reality, ROC curve, alarm-level slider |
+| Insights dashboard | Filters by city, year and season; trends, causes, correlations; lockdown and Diwali; replay any forecast |
+| How we tackled it | Problems found, decisions made, what improved the model |
+| Conclusion and future | Findings, recommendations, limitations, next steps |
+
+## Data
+
+- **Source:** Central Pollution Control Board (CPCB), Government of India, [CAAQMS Data Repository](https://airquality.cpcb.gov.in/ccr/), downloaded 30 December 2026.
+- **Coverage:** hourly readings, 2019–2025, one station per city: Anand Vihar (Delhi), Victoria (Kolkata), Colaba (Mumbai), Velachery (Chennai), Silk Board (Bengaluru).
+- This repository holds the **cleaned daily data**, not the 35 raw hourly files (40 MB). To rerun Notebook 1, download the raw files from CPCB and follow the steps inside it.
+
+## Run it on your computer
+
+You need Python 3.13. From the project folder:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+Run the checks (they compare the app's numbers with the notebooks):
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+## Folder structure
+
+```
+streamlit_app.py         start here: page setup and menu
+app_pages/               one file per page
+core/
+  config.py              names, colours, paths
+  data.py                loads data and results, calculates scores
+  features.py            builds the model's clues (same as Notebook 4)
+  model.py               trains the warning model (same as Notebook 4)
+  charts.py              every chart
+  ui.py                  KPI cards and page parts
+data/                    cleaned daily data, forecasts and results
+notebooks/               the five Google Colab notebooks, with outputs
+tests/                   automatic checks
+tools/extract_results.py copies result tables from the notebooks into data/
+.streamlit/config.toml   colours
+```
+
+No result is typed by hand on the charts and KPI cards. They come from the notebooks' output files.
+
+## Put it on GitHub
+
+**In the browser (easiest)**
+
+1. Sign in at [github.com](https://github.com) and choose **New repository**. Name it, for example, `breathing-easier`. Do not add a README there.
+2. On the empty repository page, choose **uploading an existing file**.
+3. Drag in **everything inside this folder**, not the folder itself, so that `streamlit_app.py` is at the top level. Then **Commit changes**.
+4. Check that the `.streamlit` folder is there. Some computers hide names that start with a dot. If it is missing, the app still works, only with default colours.
+
+**With Git**
+
+```bash
+git init -b main
+git add .
+git commit -m "Breathing Easier: Streamlit project showcase"
+git remote add origin https://github.com/YOUR-USERNAME/breathing-easier.git
+git push -u origin main
+```
+
+## Deploy on Streamlit Community Cloud (free)
+
+1. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+2. Choose **Create app**, then deploy from GitHub.
+3. Repository: `YOUR-USERNAME/breathing-easier`. Branch: `main`. Main file: `streamlit_app.py`.
+4. In **Advanced settings**, choose **Python 3.13**. No secrets are needed.
+5. Choose **Deploy**. Later pushes to GitHub update the site automatically.
+
+**If something goes wrong**
+
+| Problem | Fix |
+|---|---|
+| "Main module does not exist" | `streamlit_app.py` is not at the top level. Move the files up one folder |
+| Error while installing packages | Check that Python 3.13 was chosen in Advanced settings |
+| "This app has gone to sleep" | Normal after some days without visitors. Click the button to wake it |
+
+## Limitations
+
+One station per city; no weather forecast; the warning comes at the end of the day; not proven for Mumbai, Chennai and Bengaluru; our AQI is close to the official one but not identical. Patterns are not proof of cause. This is a study project, not an official air-quality service.
