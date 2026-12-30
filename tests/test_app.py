@@ -98,6 +98,25 @@ def test_forecast_error_matches_notebook():
     assert rmse(p.pm25_actual, p.pm25_forecast) == pytest.approx(r["reg"][r["chosen_reg"]]["RMSE (test)"], rel=2e-3)
 
 
+def test_2026_matches_notebook():
+    """The 2026 numbers, worked out again from the saved forecasts, must equal Notebook 6."""
+    p, r = data.predictions_2026(), data.results_2026(); q = p.dropna(subset=["poor_actual"]); new = r["result_2026"]
+    for col, name in (("warning", "warning model"), ("naive_warning", "warning simple guess")):
+        s, want = data.scores(q.poor_actual, q[col]), new[name]
+        assert (s["tp"], s["fn"], s["fp"]) == (want["caught"], want["missed"], want["false alarms"]) and s["recall"] == pytest.approx(want["recall"])
+    for c, want in r["city_warning"].items():
+        s = data.scores(q[q.city == c].poor_actual, q[q.city == c].warning)
+        assert (s["tp"], s["fp"]) == (want["caught"], want["false alarms"])
+    assert ((q.poor_probability >= data.results()["alarm_level"]) == (q.warning == 1)).all()
+    f = p.dropna(subset=["pm25_actual"])
+    assert len(f) == new["forecast"]["days"] and ((f.pm25_actual - f.pm25_forecast) ** 2).mean() ** .5 == pytest.approx(new["forecast"]["RMSE model"])
+
+
+@pytest.mark.parametrize("city", CITIES)
+def test_2026_city_choices(city):
+    at = open_page("results"); at.segmented_control(key="new_city").set_value(city).run(); assert not at.exception
+
+
 def test_city_summary_matches_notebook():
     d, t = data.daily(), data.table("city_summary")
     for c in CITIES:
