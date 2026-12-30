@@ -32,6 +32,8 @@ A Streamlit website that tells the full story of our Business Analytics project 
 | How we tackled it | Problems found, decisions made, what improved the model |
 | Conclusion and future | Findings, recommendations, limitations, next steps |
 
+The **Dark mode** switch is in the sidebar. The site first follows your device's setting, then remembers your choice in your browser.
+
 ## Data
 
 - **Source:** Central Pollution Control Board (CPCB), Government of India, [CAAQMS Data Repository](https://airquality.cpcb.gov.in/ccr/), downloaded 30 December 2026.
@@ -68,11 +70,12 @@ core/
   model.py               trains the warning model (same as Notebook 4)
   charts.py              every chart
   ui.py                  KPI cards and page parts
+  dark_mode.py           the "Dark mode" switch in the sidebar
 data/                    cleaned daily data, forecasts and results
 notebooks/               the five Google Colab notebooks, with outputs
 tests/                   automatic checks
 tools/extract_results.py copies result tables from the notebooks into data/
-.streamlit/config.toml   colours
+.streamlit/config.toml   colours of the light and dark themes
 ```
 
 No result is typed by hand on the charts and KPI cards. They come from the notebooks' output files.

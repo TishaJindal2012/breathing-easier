@@ -2,7 +2,7 @@
 import streamlit as st
 
 from app_pages import conclusion, dashboard, data_workflow, journey, model_method, overview, results
-from core import ui
+from core import dark_mode, ui
 
 st.set_page_config(page_title="Breathing Easier: air-quality forecasts for Indian metros", page_icon=":material/air:", layout="wide")
 ui.css()
@@ -21,6 +21,7 @@ PAGES = {
     ],
 }
 page = st.navigation(PAGES)
+dark_mode.switch([""] + [p.url_path for group in PAGES.values() for p in group if p.url_path])
 page.run()
 
 st.divider()
