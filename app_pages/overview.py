@@ -5,21 +5,23 @@ from core import charts, data, ui
 
 def page():
     R = data.results(); d = data.daily()
-    clf, reg, naive = R["clf"][R["chosen_clf"]], R["reg"][R["chosen_reg"]], R["clf"]["Naive: same as today"]
+    clf, reg = R["clf"][R["chosen_clf"]], R["reg"][R["chosen_reg"]]
+    new = data.results_2026()["result_2026"]; f, m, g = new["forecast"], new["warning model"], new["warning simple guess"]
     ui.header("Will tomorrow's air be bad? A one‑day warning for Indian cities",
               "Breathing Easier uses free government data to forecast tomorrow's air in five metros, so that people can act before a bad day instead of after it.")
     ui.chart(charts.aqi_strip(d), "strip")
     ui.source("CPCB hourly data, 2019–2025. Each stripe is one week, coloured by that week's typical Air Quality Index (AQI). Blank gaps mean the station had too few readings.")
 
+    st.subheader("Results on 2026, our clean test")
     ui.kpis([
-        ("Bad days caught early", ui.pct(clf["Recall"]), "Share of 'Poor or worse' days in 2024–2025 that got a warning the day before (recall)."),
-        ("Warnings that were right", ui.pct(clf["Precision"]), "Of all warnings given in 2024–2025, the share followed by a 'Poor or worse' day (precision)."),
-        ("Forecast error cut", f"{reg['Better than naive (%)']:.0f}%", "Lower PM2.5 error (RMSE) than simply saying 'tomorrow will be like today'."),
-        ("City-days studied", f"{d.pm25.notna().sum():,}", "Days with a valid daily PM2.5 average across the five cities."),
+        ("Forecast error cut", f"{f['better (%)']:.0f}%", f"Lower PM2.5 error (RMSE) than simply saying 'tomorrow will be like today'. In 2024–2025: {reg['Better than naive (%)']:.0f}%."),
+        ("Bad days caught early", ui.pct(m["recall"]), f"Share of 'Poor or worse' days in 2026 that got a warning the day before (recall). In 2024–2025: {clf['Recall']:.0%}."),
+        ("Warnings that were right", ui.pct(m["precision"]), f"Of all warnings given in 2026, the share followed by a 'Poor or worse' day (precision). In 2024–2025: {clf['Precision']:.0%}."),
+        ("City-days tested", f"{f['days']:,}", f"PM2.5 forecasts we could check in 2026, across the five cities. The study itself uses {d.pm25.notna().sum():,} city-days from 2019–2025."),
     ])
-    st.caption(f"Tested on 2024–2025, which the model never learned from. For fairness: just repeating today's status already catches {naive['Recall']:.0%} of bad days, "
-               f"because bad days come in runs. The model's gain is fewer missed days ({clf['Missed bad days']:.0f} against {naive['Missed bad days']:.0f}) "
-               f"and fewer false alarms ({clf['False alarms']:.0f} against {naive['False alarms']:.0f}).")
+    st.caption(f"We locked the models, then tested them once on 2026, a year we had never looked at. For fairness: just repeating today's status already catches {g['recall']:.0%} of bad days, "
+               f"because bad days come in runs. The PM2.5 forecast is clearly better than that simple guess. The warning is only slightly better ({m['missed'] + m['false alarms']} mistakes against {g['missed'] + g['false alarms']}), "
+               "and we cannot be sure that gap is real. The Results page has the details, city by city.")
 
     st.header("The problem")
     st.markdown("""
@@ -45,7 +47,7 @@ Most action today is **reactive**. By the time a bad day is confirmed, people ha
     for problem, fix in [
         ("Sensors make mistakes", "Some got stuck on one number for days, others hit their upper limit. We removed readings that cannot be real, and kept real pollution peaks."),
         ("Bad days come in runs", "A lazy guess looks clever. So we always compare our model with that lazy guess, never with zero."),
-        ("It is easy to cheat by accident", "We trained on 2019–2023 and tested on 2024–2025, and only used what is known by the end of today."),
+        ("It is easy to cheat by accident", "We trained on 2019–2023, tested on 2024–2025, then locked everything and tested once on 2026. The model only uses what is known by the end of today."),
         ("Bad days are rare in the south", "We judge the model by bad days caught and false alarms, not by accuracy alone, and we say where it is not proven."),
     ]:
         st.markdown(f"- **{problem}.** {fix}")

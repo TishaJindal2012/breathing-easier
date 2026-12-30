@@ -5,8 +5,8 @@ from core.config import BLUE, GREY
 
 
 def page():
-    R = data.results(); e = data.table("evening_test"); T = R["turn"]
-    clf, naive = R["clf"][R["chosen_clf"]], R["clf"]["Naive: same as today"]
+    R = data.results(); e = data.table("evening_test"); clf = R["clf"][R["chosen_clf"]]
+    N = data.results_2026(); new, city = N["result_2026"], N["city_warning"]; m, T = new["warning model"], new["turning days"]
     ui.header("How we tackled it", "The problems we hit, the choices we made, and what made the model better.")
 
     st.header("Problems we found in the data")
@@ -36,13 +36,16 @@ def page():
     ui.meaning(f"Our first version used daily averages only and was about {s.iloc[1]:.0f}% better than the simple guess. A daily average hides how the day ended. Adding the readings from 6 pm to midnight more than doubled the gain, to {s.iloc[0]:.0f}%.", "The turning point")
     v = e["RMSE (validation)"]
     st.markdown(f"**To be open about it:** we added the evening readings after seeing the first test result, so the test years were looked at twice. The same gain appears in the 2021–2023 checks "
-                f"(error falls from {v.iloc[1]:.1f} to {v.iloc[0]:.1f} µg/m³), which supports it. A fresh test on 2026 data would be the cleanest proof.")
+                f"(error falls from {v.iloc[1]:.1f} to {v.iloc[0]:.1f} µg/m³), which supports it.")
+    ui.meaning(f"To settle the doubt, we locked the models and tested them once on 2026. The PM2.5 forecast beat the simple guess by {new['forecast']['better (%)']:.0f}%, so that gain held up. "
+               f"The bad-day warning got weaker: it caught {m['recall']:.0%} of bad days, against {clf['Recall']:.0%} before.", "The clean test")
 
     st.header("How the solution answers the problem")
     st.markdown(f"""
-The question was whether a reliable warning is possible one day earlier with free public data. For **Delhi and Kolkata, yes**:
+The question was whether a reliable warning is possible one day earlier with free public data. The honest answer is **partly**. In the 2026 clean test:
 
-- Across the five cities, {clf['Recall']:.0%} of bad days get a warning the night before, and {clf['Precision']:.0%} of warnings are right.
-- Compared with the simple guess, there are {naive['Missed bad days'] - clf['Missed bad days']:.0f} fewer missed bad days and {naive['False alarms'] - clf['False alarms']:.0f} fewer false alarms in two years.
-- When the air turned from fine to Poor, the model warned {T['caught']} times out of {T['turning_days']}. The simple guess can never do this.
+- **Tomorrow's PM2.5: yes.** The error is {new['forecast']['better (%)']:.0f}% lower than the simple guess.
+- **Delhi's bad days: mostly.** The model caught {city['Delhi']['caught']:.0f} of {city['Delhi']['bad days']:.0f}. But the simple guess caught {city['Delhi']['caught by simple guess']:.0f}, because Delhi's bad days come in long runs.
+- **Other cities: not yet.** In Kolkata it caught {city['Kolkata']['caught']:.0f} of {city['Kolkata']['bad days']:.0f}, below our target. Elsewhere it is weak or untested.
+- **When the air turned from fine to Poor,** it warned {T['warned']} times out of {T['turning days']}. The simple guess can never do this, but it is still too few.
 """)

@@ -5,7 +5,7 @@ from core import charts, data, ui
 from core.config import CITIES, NICE, STATIONS
 
 STEPS = [("Collect", "35 hourly files from CPCB, 2019–2025"), ("Clean", "Remove sensor errors"), ("Make days", "Daily averages and AQI"), ("Explore", "Charts and tests"),
-         ("Make clues", "31 features plus the city"), ("Train and choose", "On 2019–2023"), ("Test", "On 2024–2025"), ("Use", "Forecast and warning")]
+         ("Make clues", "31 features plus the city"), ("Train and choose", "On 2019–2023"), ("Test", "On 2024–2025, then once on 2026"), ("Use", "Forecast and warning")]
 
 
 def page():

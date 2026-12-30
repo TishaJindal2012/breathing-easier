@@ -43,7 +43,7 @@ def page():
 
     st.header("Training, validation and testing")
     st.markdown("Shuffling the days would put Tuesday in training and Wednesday in testing. Neighbouring days are alike, so that would be cheating. We split by **time** instead.")
-    rows = [("Check 1", "2019–2020", "2021"), ("Check 2", "2019–2021", "2022"), ("Check 3", "2019–2022", "2023"), ("Final test", "2019–2023", "2024–2025")]
+    rows = [("Check 1", "2019–2020", "2021"), ("Check 2", "2019–2021", "2022"), ("Check 3", "2019–2022", "2023"), ("First test", "2019–2023", "2024–2025"), ("Clean test, run once", "2019–2023 (same models)", "2026")]
     ui.words(rows, ["Stage", "Learn from", "Predict"])
     st.markdown("Every choice (model, settings, alarm level) was made on **checks 1 to 3**. The test years only measure the result.")
 

@@ -5,18 +5,63 @@ from core import charts, data, ui
 from core.config import BLUE, CITIES, GREY
 
 
+def _clean_test(N):
+    """The 2026 tab. N is the content of model_results_2026.json."""
+    new, old = N["result_2026"], N["result_2024_2025"]
+    f, m, g, T = new["forecast"], new["warning model"], new["warning simple guess"], new["turning days"]
+    st.markdown("We looked at the 2024–2025 results twice while building the model. So we locked everything, then tested **once** on 2026, a year we had never looked at. "
+                "The models still learned from 2019–2023 only. The data runs from 1 January to 29 December 2026.")
+    lo, hi = f["likely range"]; a, b = new["fewer mistakes, likely range"]
+    ui.kpis([("PM2.5 error cut", f"{f['better (%)']:.0f}%", f"Lower error (RMSE) than the simple guess. Likely range {lo:.0f}% to {hi:.0f}%."), ("Bad days caught", ui.pct(m["recall"]), f"Recall. Simple guess: {g['recall']:.0%}"),
+             ("Warnings that were right", ui.pct(m["precision"]), f"Precision. Simple guess: {g['precision']:.0%}"), ("Turning days caught", f"{T['warned']} of {T['turning days']}", "Days when the air went from fine to Poor. The simple guess can never catch these.")])
+    line = lambda x: [f"{x['forecast']['better (%)']:.1f}%", f"{x['warning model']['recall']:.1%}", f"{x['warning simple guess']['recall']:.1%}", f"{x['warning model']['precision']:.1%}",
+                      f"{x['warning simple guess']['precision']:.1%}", f"{x['warning model']['missed']} + {x['warning model']['false alarms']}", f"{x['warning simple guess']['missed']} + {x['warning simple guess']['false alarms']}"]
+    names = ["PM2.5 forecast better than the simple guess", "Bad days caught: our model", "Bad days caught: simple guess", "Warnings right: our model", "Warnings right: simple guess",
+             "Missed days + false alarms: our model", "Missed days + false alarms: simple guess"]
+    ui.words(list(zip(names, line(old), line(new))), ["Measure", "2024–2025", "2026 clean test"])
+    ui.meaning(f"**The PM2.5 forecast held up.** It beat the simple guess by {f['better (%)']:.0f}%, and even the low end of the likely range is {lo:.0f}%. "
+               f"**The Poor-day warning got weaker.** It made {new['fewer mistakes than simple guess']} fewer mistakes than the simple guess, but the likely range runs from {-a:.0f} more to {b:.0f} fewer. So we cannot be sure it is really better.")
+    st.subheader("City by city")
+    w = pd.DataFrame(N["city_warning"]).T.reindex(CITIES)
+    w.insert(0, "PM2.5 better by", pd.DataFrame(N["city_forecast"]).T["better (%)"])
+    w = w[["PM2.5 better by", "days", "bad days", "caught", "caught by simple guess", "false alarms", "false alarms, simple guess", "recall"]]
+    w.columns = ["PM2.5 better by", "Days", "Bad days", "Caught", "Caught (guess)", "False alarms", "False alarms (guess)", "Recall"]
+    ui.table(w, {c: "{:.0f}" for c in w.columns} | {"PM2.5 better by": "{:.1f}%", "Recall": "{:.0%}"})
+    st.caption("(guess) means the simple guess: tomorrow is the same as today. A dash means there were no bad days to catch.")
+    D, K, B = (w.loc[c] for c in ("Delhi", "Kolkata", "Bengaluru"))
+    ui.meaning(f"**Delhi:** the model caught {D['Recall']:.0%} of bad days, but the simple guess caught almost as many ({D['Caught (guess)']:.0f} against {D['Caught']:.0f}). "
+               f"**Kolkata:** it caught {K['Caught']:.0f} of {K['Bad days']:.0f} ({K['Recall']:.0%}), below our 80% target, so we no longer call the warning proven there. "
+               f"**Bengaluru:** only {B['Caught']:.0f} of {B['Bad days']:.0f}. Do not rely on it there.")
+    c = st.segmented_control("City", CITIES, default="Delhi", key="new_city") or "Delhi"
+    Q = data.predictions_2026()
+    ui.chart(charts.forecast(Q[Q.city == c]), "forecast_2026")
+    st.markdown(f"""
+**Sensor problems in 2026**
+
+- **Chennai:** the PM2.5 sensor was stuck for most of the year. In April it gave only 14 different values in 691 hours. Only {w.loc['Chennai', 'Days']:.0f} days could be scored, so Chennai was not really tested.
+- **Mumbai:** no PM2.5 readings from June to September, and no bad days in the days we could score.
+""")
+    ui.source("Notebook 6. Gaps in the chart are days without enough valid readings.")
+
+
 def page():
-    R = data.results(); P = data.predictions()
+    R = data.results(); P = data.predictions(); N = data.results_2026(); new = N["result_2026"]
     reg, clf, naive = R["reg"][R["chosen_reg"]], R["clf"][R["chosen_clf"]], R["clf"]["Naive: same as today"]
-    ui.header("Results", "How the models did on 2024 and 2025, two years they never learned from.")
+    ui.header("Results", "How the models did on years they never learned from: first 2024 and 2025, then a clean test on 2026.")
     lo, hi = R["ci_reg"]
+    f, m = new["forecast"], new["warning model"]
+    met = lambda ok: "Met" if ok else "Not met"
     ui.words([
-        ("PM2.5 error at least 15% below the simple guess", f"{reg['Better than naive (%)']:.1f}% lower", "Met, narrowly" if reg["Better than naive (%)"] >= 15 else "Not met"),
-        ("Catch at least 80% of 'Poor or worse' days", f"{clf['Recall']:.1%} caught, {clf['Precision']:.1%} of warnings right", "Met" if clf["Recall"] >= .8 else "Not met")],
-        ["Target set before modelling", "Result", "Outcome"])
-    t1, t2, t3 = st.tabs(["PM2.5 forecast", "Poor-day warning", "Try the alarm level"])
+        ("PM2.5 error at least 15% below the simple guess", f"{reg['Better than naive (%)']:.1f}% lower. {met(reg['Better than naive (%)'] >= 15)}, narrowly", f"{f['better (%)']:.1f}% lower. {met(f['better (%)'] >= 15)}"),
+        ("Catch at least 80% of 'Poor or worse' days", f"{clf['Recall']:.1%} caught. {met(clf['Recall'] >= .8)}", f"{m['recall']:.1%} caught. {met(m['recall'] >= .8)}, narrowly")],
+        ["Target set before modelling", "2024–2025", "2026 clean test"])
+    t0, t1, t2, t3 = st.tabs(["2026 clean test", "PM2.5 forecast", "Poor-day warning", "Try the alarm level"])
+
+    with t0:
+        _clean_test(N)
 
     with t1:
+        st.caption("This tab shows 2024–2025.")
         ui.kpis([("Typical error (RMSE)", f"{reg['RMSE (test)']:.1f} µg/m³", "Root mean squared error. Big misses count more."), ("Average miss (MAE)", f"{reg['MAE (test)']:.1f} µg/m³", "Mean absolute error."),
                  ("R²", f"{reg['R² (test)']:.2f}", "Share of the variation explained, across all five cities together."), ("Better than simple guess", f"{reg['Better than naive (%)']:.0f}%", f"Likely range {lo:.0f}% to {hi:.0f}%.")])
         t = pd.DataFrame(R["reg"]).T
@@ -35,6 +80,7 @@ def page():
         ui.meaning("Most dots sit near the line, so forecasts follow reality well. On the very worst days the forecast is usually too low: the model sees that air is bad, but not how extreme it will get.")
 
     with t2:
+        st.caption("This tab shows 2024–2025.")
         ui.kpis([("Bad days caught", ui.pct(clf["Recall"]), f"Recall. Simple guess: {naive['Recall']:.0%}"), ("Warnings that were right", ui.pct(clf["Precision"]), f"Precision. Simple guess: {naive['Precision']:.0%}"),
                  ("Accuracy", ui.pct(clf["Accuracy"]), f"Share of all days judged correctly. Simple guess: {naive['Accuracy']:.0%}"), ("ROC AUC", f"{clf['ROC AUC']:.3f}", "How well the model ranks bad days above fine days. 1 is perfect, 0.5 is a coin toss.")])
         pick = st.selectbox("City", ["All five cities"] + CITIES, key="cm_city")
@@ -48,19 +94,19 @@ def page():
                    "Accuracy is high for both, because most days are fine. That is why we look at bad days caught first.")
         t = pd.DataFrame(R["clf"]).T
         ui.table(t, {c: "{:.1%}" for c in ["Recall", "Precision", "F1", "Accuracy"]} | {"ROC AUC": "{:.3f}", "Missed bad days": "{:.0f}", "False alarms": "{:.0f}"})
-        st.subheader("Where it works, and where it is not proven")
+        st.subheader("City by city, 2024–2025")
         cc = pd.DataFrame(R["city_clf"]).T
         cc.columns = ["Test days", "Bad days", "Caught by model", "Caught by simple guess", "False alarms", "Recall", "Precision"]
         ui.table(cc, {c: "{:.0f}" for c in cc.columns[:5]} | {"Recall": "{:.0%}", "Precision": "{:.0%}"})
         south = cc.loc[["Chennai", "Bengaluru"]]
         T = R["turn"]
-        ui.meaning(f"The warning works for Delhi and Kolkata. Chennai and Bengaluru had only {south['Bad days'].sum():.0f} bad days in two years and the model caught {south['Caught by model'].sum():.0f}. Mumbai had none. "
-                   "So the warning is not proven in these three cities.")
+        ui.meaning(f"In these two years the warning worked for Delhi and Kolkata. **Kolkata did not hold up in 2026** (see the first tab). Chennai and Bengaluru had only {south['Bad days'].sum():.0f} bad days in two years and the model caught {south['Caught by model'].sum():.0f}. Mumbai had none. "
+                   "So the warning is not proven in these three cities either.")
         ui.meaning(f"The most useful warning is when today is fine but tomorrow is not. That happened {T['turning_days']} times. The model warned before {T['caught']} of them ({T['caught'] / T['turning_days']:.0%}). "
                    "The simple guess can never warn before any of them.", "The hardest test")
 
     with t3:
-        st.markdown("The model gives each day a probability. **You** decide how sure it must be before it warns. Move the slider and watch the trade-off.")
+        st.markdown("This tab uses 2024–2025. The model gives each day a probability. **You** decide how sure it must be before it warns. Move the slider and watch the trade-off.")
         a, b = st.columns([2, 1])
         level = a.slider("Warn when the probability is at least", 0.05, 0.99, round(R["alarm_level"], 3), 0.005, format="%.3f", key="alarm")
         pick = b.selectbox("City", ["All five cities"] + CITIES, key="alarm_city")

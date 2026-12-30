@@ -16,7 +16,7 @@ def _filters(d):
 
 
 def _replay(P, level):
-    st.markdown("Go back to any day in the test years. See what the model knew that night, what it said, and what really happened.")
+    st.markdown("Go back to any day in 2024 or 2025. See what the model knew that night, what it said, and what really happened.")
     a, b, c = st.columns([1, 1.4, 1.2])
     city = a.selectbox("City", CITIES, key="rp_city")
     q = P[P.city == city].sort_values("date")
