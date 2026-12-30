@@ -25,5 +25,5 @@ dark_mode.switch([""] + [p.url_path for group in PAGES.values() for p in group i
 page.run()
 
 st.divider()
-st.caption("Business Analytics course project, MBA Term 2, IIM Jammu. Data: Central Pollution Control Board (CPCB), 2019–2025, one station per city. "
+st.caption("Business Analytics course project, MBA Term 2, IIM Jammu. Data: Central Pollution Control Board (CPCB), 2019–2026, one station per city. "
            "A study project, not an official air-quality service.")

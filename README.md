@@ -8,17 +8,27 @@ A Streamlit website that tells the full story of our Business Analytics project 
 
 **Problem → Dataset → Workflow → Method → Model → Results → Insights → Impact**
 
-## Results on 2024–2025 (years the model never learned from)
+## Results
 
-| | Our model | Simple guess ("same as today") |
-|---|---|---|
-| Bad-air days caught (recall) | **88%** | 85% |
-| Warnings that were right (precision) | **89%** | 85% |
-| Missed bad days | **58** | 73 |
-| False alarms | **53** | 73 |
-| PM2.5 forecast error (RMSE, µg/m³) | **20.4** (16% lower) | 24.3 |
+The models learned from 2019–2023. We first tested them on 2024–2025. Then we locked them and tested **once** on 2026, a year we had never looked at.
 
-**Please read these with care.** The likely range for the 16% is about 7% to 23%. The warning is proven for Delhi and Kolkata only: Chennai and Bengaluru had 11 bad days in total, and Mumbai had none. We looked at the test years twice, because we added evening readings after the first result.
+| | 2024–2025: model | 2024–2025: simple guess | **2026: model** | 2026: simple guess |
+|---|---|---|---|---|
+| Bad-air days caught (recall) | 88% | 85% | **81%** | 79% |
+| Warnings that were right (precision) | 89% | 85% | **81%** | 78% |
+| Missed bad days | 58 | 73 | **47** | 53 |
+| False alarms | 53 | 73 | **49** | 54 |
+| PM2.5 forecast error (RMSE, µg/m³) | 20.4 (16% lower) | 24.3 | **18.1** (21% lower) | 22.8 |
+
+The simple guess is "tomorrow will be the same as today".
+
+**Please read these with care.**
+
+- The PM2.5 forecast is clearly better than the simple guess (likely range in 2026: 12% to 28%).
+- The bad-day warning is only slightly better in 2026, and the gap could be chance.
+- The warning caught 88% of bad days in Delhi, but only 64% in Kolkata. It is not proven outside Delhi.
+- Chennai's PM2.5 sensor was stuck for most of 2026, and Mumbai's was silent from June to September.
+- We looked at the 2024–2025 results twice, because we added evening readings after the first result. That is why we ran the 2026 test.
 
 ## Pages
 
@@ -27,7 +37,7 @@ A Streamlit website that tells the full story of our Business Analytics project 
 | Overview | The problem, objectives, challenges and headline results |
 | Dataset and workflow | Source, cleaning, feature engineering, first charts |
 | Model and method | Models compared, time-based validation, settings, feature importance, live training |
-| Results | Metrics, confusion matrices, forecast against reality, ROC curve, alarm-level slider |
+| Results | The 2026 clean test, metrics, confusion matrices, forecast against reality, ROC curve, alarm-level slider |
 | Insights dashboard | Filters by city, year and season; trends, causes, correlations; lockdown and Diwali; replay any forecast |
 | How we tackled it | Problems found, decisions made, what improved the model |
 | Conclusion and future | Findings, recommendations, limitations, next steps |
@@ -37,8 +47,8 @@ The **Dark mode** switch is in the sidebar. The site first follows your device's
 ## Data
 
 - **Source:** Central Pollution Control Board (CPCB), Government of India, [CAAQMS Data Repository](https://airquality.cpcb.gov.in/ccr/), downloaded 30 December 2026.
-- **Coverage:** hourly readings, 2019–2025, one station per city: Anand Vihar (Delhi), Victoria (Kolkata), Colaba (Mumbai), Velachery (Chennai), Silk Board (Bengaluru).
-- This repository holds the **cleaned daily data**, not the 35 raw hourly files (40 MB). To rerun Notebook 1, download the raw files from CPCB and follow the steps inside it.
+- **Coverage:** hourly readings, 2019–2025 for the study and 1 January to 29 December 2026 for the clean test, one station per city: Anand Vihar (Delhi), Victoria (Kolkata), Colaba (Mumbai), Velachery (Chennai), Silk Board (Bengaluru).
+- This repository holds the **cleaned daily data**, not the raw hourly files (35 for 2019–2025, 5 for 2026). To rerun Notebook 1, download the raw files from CPCB and follow the steps inside it.
 
 ## Run it on your computer
 
@@ -72,7 +82,7 @@ core/
   ui.py                  KPI cards and page parts
   dark_mode.py           the "Dark mode" switch in the sidebar
 data/                    cleaned daily data, forecasts and results
-notebooks/               the five Google Colab notebooks, with outputs
+notebooks/               the six Google Colab notebooks, with outputs
 tests/                   automatic checks
 tools/extract_results.py copies result tables from the notebooks into data/
 .streamlit/config.toml   colours of the light and dark themes
@@ -117,4 +127,4 @@ git push -u origin main
 
 ## Limitations
 
-One station per city; no weather forecast; the warning comes at the end of the day; not proven for Mumbai, Chennai and Bengaluru; our AQI is close to the official one but not identical. Patterns are not proof of cause. This is a study project, not an official air-quality service.
+One station per city; no weather forecast; the warning comes at the end of the day; the warning is not proven outside Delhi; our AQI is close to the official one but not identical. Patterns are not proof of cause. This is a study project, not an official air-quality service.
