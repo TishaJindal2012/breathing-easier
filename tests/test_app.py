@@ -11,7 +11,7 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from core import data                                       # noqa: E402
-from core.config import CITIES                             # noqa: E402
+from core.config import AQI_CATS, AQI_COLOR, AQI_INK, CITIES, band   # noqa: E402
 
 PAGES = ["overview", "data_workflow", "model_method", "results", "dashboard", "journey", "conclusion"]
 
@@ -42,6 +42,22 @@ def test_theme_text_is_readable(mode):
     for background in ("backgroundColor", "secondaryBackgroundColor"):
         low, high = sorted([brightness(theme["textColor"]), brightness(theme[background])])
         assert (high + .05) / (low + .05) >= 7
+
+
+def test_harm_colours_follow_the_official_limits():
+    """On days when PM2.5 sets the AQI, our PM2.5 colour must be the day's official category. Text must be readable on every colour."""
+    d = data.daily(); d = d[(d.dominant == "pm25") & d.pm25.notna() & d.category.notna()]
+    assert len(d) > 2500 and (d.pm25.map(band).map(dict(enumerate(AQI_CATS))) == d.category.astype(str)).mean() > .99   # the rest sit exactly on a limit and differ by rounding
+    assert [band(v) for v in (0, 30, 31, 60, 90, 120, 250, 251)] == [0, 0, 1, 1, 2, 3, 4, 5] and band(float("nan")) is None
+
+    def brightness(colour):
+        rgb = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in rgb]
+        return .2126 * r + .7152 * g + .0722 * b
+
+    for colour, ink in zip(AQI_COLOR, AQI_INK):
+        low, high = sorted([brightness(colour), brightness(ink)])
+        assert (high + .05) / (low + .05) >= 4.5, colour
 
 
 def test_live_training_matches_notebook():
