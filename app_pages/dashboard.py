@@ -120,7 +120,7 @@ def page():
         pr = data.table("profiles"); hi, lo = pr.loc["High risk"], pr.loc["Lower risk"]
         st.markdown("We grouped every city-month by its pollution levels, without telling the computer what the groups are (K-Means clustering). Two clear groups appeared.")
         ui.kpis([("High-risk months", f"{hi.months:.0f}", None), ("Their average PM2.5", f"{hi.pm25:.0f} µg/m³", None), ("Lower-risk months", f"{lo.months:.0f}", None), ("Their average PM2.5", f"{lo.pm25:.0f} µg/m³", None)])
-        ui.chart(charts.grouped(data.table("profile_counts").reindex(CITIES)[["High risk", "Lower risk"]], "Months in each group, 2019–2025", "Months", ["#0e3d7e", "#6aabf1"]), "profiles")
+        ui.chart(charts.grouped(data.table("profile_counts").reindex(CITIES)[["High risk", "Lower risk"]], "Months in each group, 2019–2025", "Months", [BLUE, GREY]), "profiles")
         ui.meaning(f"High-risk months have Poor air on {hi.poor:.0f}% of days, lower-risk months on {lo.poor:.0f}%. Almost all high-risk months are in Delhi and Kolkata. Chennai and Bengaluru have none.")
     with tabs[6]:
         _replay(P, R["alarm_level"])

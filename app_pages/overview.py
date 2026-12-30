@@ -9,7 +9,7 @@ def page():
     ui.header("Will tomorrow's air be bad? A one‑day warning for Indian cities",
               "Breathing Easier uses free government data to forecast tomorrow's air in five metros, so that people can act before a bad day instead of after it.")
     ui.chart(charts.aqi_strip(d), "strip")
-    ui.source("CPCB hourly data, 2019–2025. Each stripe is one week, coloured by that week's typical Air Quality Index (AQI). White gaps mean the station had too few readings.")
+    ui.source("CPCB hourly data, 2019–2025. Each stripe is one week, coloured by that week's typical Air Quality Index (AQI). Blank gaps mean the station had too few readings.")
 
     ui.kpis([
         ("Bad days caught early", ui.pct(clf["Recall"]), "Share of 'Poor or worse' days in 2024–2025 that got a warning the day before (recall)."),
