@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # key in the app -> (notebook number, cell number, which table in that cell)
 WANTED = {
-    "missing_by_year": (1, 13, 0), "cleaning_log": (2, 5, 0), "aqi_categories": (2, 13, 0), "missing_before_after": (2, 15, 0),
+    "missing_by_year": (1, 13, 0), "cleaning_log": (2, 5, 0), "aqi_categories": (2, 15, 0), "missing_before_after": (2, 17, 0),
     "city_summary": (3, 3, 0), "kruskal": (3, 9, 0), "city_pairs": (3, 10, 0), "weather_effect": (3, 19, 0),
     "lockdown": (3, 22, 0), "diwali": (3, 26, 0), "evening_test": (4, 12, 0), "profiles": (5, 4, 0), "profile_counts": (5, 5, 0),
 }
