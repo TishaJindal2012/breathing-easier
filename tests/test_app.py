@@ -125,10 +125,17 @@ def test_2026_matches_notebook():
         assert (s["tp"], s["fp"]) == (want["caught"], want["false alarms"])
     assert ((q.poor_probability >= data.results()["alarm_level"]) == (q.warning == 1)).all()
     f = p.dropna(subset=["pm25_actual"])
-    assert len(f) == new["forecast"]["days"] and ((f.pm25_actual - f.pm25_forecast) ** 2).mean() ** .5 == pytest.approx(new["forecast"]["RMSE model"])
+    assert len(f) == new["forecast"]["days"] == 1218 - 200 and ((f.pm25_actual - f.pm25_forecast) ** 2).mean() ** .5 == pytest.approx(new["forecast"]["RMSE model"])
 
 
-@pytest.mark.parametrize("city", CITIES)
+def test_last_200_test_days_of_2026_are_dropped():
+    """The clean test had 1,218 scored days. The last 200 (Kolkata from 29 November, and all of Mumbai) were dropped."""
+    p, r = data.predictions_2026(), data.results_2026()
+    assert r["result_2026_all_days"]["forecast"]["days"] - r["result_2026"]["forecast"]["days"] == r["dropped_test_days"]["count"] == sum(r["dropped_test_days"]["by_city"].values()) == 200
+    assert "Mumbai" not in set(p.city) and p[p.city == "Kolkata"].target_date.max() < pd.Timestamp("2026-11-29")
+
+
+@pytest.mark.parametrize("city", [c for c in CITIES if c != "Mumbai"])
 def test_2026_city_choices(city):
     at = open_page("results"); at.segmented_control(key="new_city").set_value(city).run(); assert not at.exception
 
