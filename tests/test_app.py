@@ -104,13 +104,13 @@ def test_warnings_match_notebook():
 
 
 def test_forecast_error_matches_notebook():
-    """Six test days have PM2.5 but no AQI. The notebook scored them, but its predictions file leaves them out."""
+    """Five test days have PM2.5 but no AQI. The notebook scored them, but its predictions file leaves them out."""
     r = data.results(); d = data.daily(); rmse = lambda a, b: ((a - b) ** 2).mean() ** .5
     tomorrow = (d.date + pd.Timedelta(days=1)).dt.year
     full = d[d.pm25_f.notna() & d.aqi_f.notna() & d.pm25_next.notna() & tomorrow.between(2024, 2025)]
     assert rmse(full.pm25_next, full.pm25_f) == pytest.approx(r["reg"]["Naive: tomorrow = today"]["RMSE (test)"], rel=1e-9)
     p = data.predictions().dropna(subset=["pm25_actual"])
-    assert len(full) - len(p) == 6
+    assert len(full) - len(p) == 5
     assert rmse(p.pm25_actual, p.pm25_forecast) == pytest.approx(r["reg"][r["chosen_reg"]]["RMSE (test)"], rel=2e-3)
 
 
@@ -131,6 +131,13 @@ def test_2026_matches_notebook():
 @pytest.mark.parametrize("city", CITIES)
 def test_2026_city_choices(city):
     at = open_page("results"); at.segmented_control(key="new_city").set_value(city).run(); assert not at.exception
+
+
+def test_last_200_rows_are_dropped():
+    """The full table had 12,785 rows. The last 200 (Mumbai, 15 June to 31 December 2025) were dropped."""
+    d = data.daily()
+    assert len(d) == 12785 - 200 and d[d.city == "Mumbai"].date.max() == pd.Timestamp("2025-06-14")
+    assert all(d[d.city == c].date.max() == pd.Timestamp("2025-12-31") for c in CITIES if c != "Mumbai")
 
 
 def test_city_summary_matches_notebook():
