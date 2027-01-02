@@ -2,35 +2,35 @@
  "reg": {
   "Naive: tomorrow = today": {
    "RMSE (validation)": 25.307021792972595,
-   "RMSE (test)": 24.33095288788084,
-   "MSE (test)": 591.995268432277,
-   "MAE (test)": 11.687291221517768,
-   "R\u00b2 (test)": 0.8532638730749377,
+   "RMSE (test)": 24.782727959520837,
+   "MSE (test)": 614.1836051156158,
+   "MAE (test)": 11.979551419582725,
+   "R\u00b2 (test)": 0.8522092142043143,
    "Better than naive (%)": 0.0
   },
   "Linear (Ridge)": {
    "RMSE (validation)": 20.692342067643022,
-   "RMSE (test)": 20.63459756271287,
-   "MSE (test)": 425.78661657511583,
-   "MAE (test)": 10.673457049945444,
-   "R\u00b2 (test)": 0.8944615230148475,
-   "Better than naive (%)": 15.191987515659989
+   "RMSE (test)": 20.995588121586362,
+   "MSE (test)": 440.8147205712983,
+   "MAE (test)": 10.844982688745674,
+   "R\u00b2 (test)": 0.893926908173861,
+   "Better than naive (%)": 15.281367911233357
   },
   "Random Forest": {
    "RMSE (validation)": 20.37315380267951,
-   "RMSE (test)": 20.439887134688,
-   "MSE (test)": 417.788986078784,
-   "MAE (test)": 10.071678046404886,
-   "R\u00b2 (test)": 0.896443872175707,
-   "Better than naive (%)": 15.992245643330172
+   "RMSE (test)": 20.82312197299969,
+   "MSE (test)": 433.60240870242245,
+   "MAE (test)": 10.304209016520277,
+   "R\u00b2 (test)": 0.895662404252927,
+   "Better than naive (%)": 15.977280600378684
   },
   "Gradient Boosting": {
    "RMSE (validation)": 20.52927131119308,
-   "RMSE (test)": 21.30343327747106,
-   "MSE (test)": 453.83626940766135,
-   "MAE (test)": 10.48553292137393,
-   "R\u00b2 (test)": 0.887508938023518,
-   "Better than naive (%)": 12.443078675795615
+   "RMSE (test)": 21.699808500369574,
+   "MSE (test)": 470.8816889527116,
+   "MAE (test)": 10.723381848211517,
+   "R\u00b2 (test)": 0.8866919041024863,
+   "Better than naive (%)": 12.43979058393727
   }
  },
  "clf": {
@@ -38,7 +38,7 @@
    "Recall": 0.8531187122736419,
    "Precision": 0.8531187122736419,
    "F1": 0.8531187122736419,
-   "Accuracy": 0.9553106825834099,
+   "Accuracy": 0.9534290271132376,
    "ROC AUC": NaN,
    "Missed bad days": 73.0,
    "False alarms": 73.0
@@ -47,8 +47,8 @@
    "Recall": 0.8832997987927566,
    "Precision": 0.8922764227642277,
    "F1": 0.8877654196157735,
-   "Accuracy": 0.9660238751147842,
-   "ROC AUC": 0.9879479040306822,
+   "Accuracy": 0.9645933014354067,
+   "ROC AUC": 0.9876247629827486,
    "Missed bad days": 58.0,
    "False alarms": 53.0
   },
@@ -56,26 +56,26 @@
    "Recall": 0.8913480885311871,
    "Precision": 0.878968253968254,
    "F1": 0.8851148851148851,
-   "Accuracy": 0.9647995102540557,
-   "ROC AUC": 0.9881229615962925,
+   "Accuracy": 0.9633173843700159,
+   "ROC AUC": 0.9877063747153123,
    "Missed bad days": 54.0,
    "False alarms": 61.0
   },
   "Gradient Boosting": {
    "Recall": 0.9074446680080482,
-   "Precision": 0.8623326959847036,
-   "F1": 0.884313725490196,
-   "Accuracy": 0.9638812366085093,
-   "ROC AUC": 0.9893781461331164,
+   "Precision": 0.8639846743295019,
+   "F1": 0.8851815505397449,
+   "Accuracy": 0.9626794258373206,
+   "ROC AUC": 0.988986992462737,
    "Missed bad days": 46.0,
-   "False alarms": 72.0
+   "False alarms": 71.0
   }
  },
  "chosen_reg": "Random Forest",
  "chosen_clf": "Logistic Regression",
  "ci_reg": [
-  7.4529913265596965,
-  23.170205865352976
+  7.43443787487785,
+  23.183429833027855
  ],
  "turn": {
   "turning_days": 73,
@@ -99,11 +99,11 @@
    "better (%)": 16.291407522587566
   },
   "Mumbai": {
-   "test days": 578,
-   "mean PM2.5": 25.629405246672896,
-   "RMSE naive": 7.477095819040716,
-   "RMSE model": 6.446506012844782,
-   "better (%)": 13.783290078635835
+   "test days": 449,
+   "mean PM2.5": 26.111259724001904,
+   "RMSE naive": 7.4082246346496765,
+   "RMSE model": 6.519420606982832,
+   "better (%)": 11.99753073779295
   },
   "Chennai": {
    "test days": 650,
@@ -140,7 +140,7 @@
    "precision": 0.8476190476190476
   },
   "Mumbai": {
-   "test days": 592.0,
+   "test days": 460.0,
    "bad days": 0.0,
    "caught by model": 0.0,
    "caught by naive": 0.0,
@@ -168,17 +168,17 @@
   }
  },
  "imp_r": {
-  "PM2.5 today and recent days": 54.97808784071857,
-  "Other pollutants and AQI": 5.334612043309154,
-  "Wind and humidity": 0.40141254598110354,
-  "Season, weekend, Diwali": 0.12603251092816414,
-  "City": 0.011433839690748293
+  "PM2.5 today and recent days": 55.6465172247616,
+  "Other pollutants and AQI": 5.367395242285094,
+  "Wind and humidity": 0.39921145209738673,
+  "Season, weekend, Diwali": 0.1441831297023283,
+  "City": 0.01023861823578347
  },
  "imp_c": {
-  "PM2.5 today and recent days": 0.20664064504879032,
-  "Other pollutants and AQI": 0.40575868125943726,
-  "Wind and humidity": 0.003777096715526218,
-  "Season, weekend, Diwali": 0.004445863680085871,
-  "City": 0.019507506404260105
+  "PM2.5 today and recent days": 0.1988361287514397,
+  "Other pollutants and AQI": 0.3950616429401309,
+  "Wind and humidity": 0.003583213267568225,
+  "Season, weekend, Diwali": 0.005102858314511999,
+  "City": 0.019508773075455697
  }
 }
