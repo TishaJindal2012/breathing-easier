@@ -17,7 +17,7 @@ def page():
 
     st.subheader("How bad is the air in each city?")
     ui.city_cards(d)
-    st.caption("Average PM2.5 over 2019–2025, coloured by CPCB's daily limits. The thin strip shows how the city's days split between the six AQI categories. An average hides bad winters: Kolkata looks fine on average, but almost one day in five is Poor or worse.")
+    st.caption("Average PM2.5 over 2019–2025 (Mumbai: until 14 June 2025), coloured by CPCB's daily limits. The thin strip shows how the city's days split between the six AQI categories. An average hides bad winters: Kolkata looks fine on average, but almost one day in five is Poor or worse.")
 
     st.subheader("Results on 2026, our clean test")
     ui.kpis([

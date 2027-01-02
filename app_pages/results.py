@@ -78,7 +78,9 @@ def page():
         c = st.segmented_control("City", CITIES, default="Delhi", key="res_city") or "Delhi"
         ui.chart(charts.forecast(P[P.city == c]), "forecast")
         ui.key()
-        st.caption("Drag the handles under the chart to zoom in. The daily charts leave out 6 of the 3,225 scored days, because no AQI was available for them.")
+        scored = data.results_2026()["result_2024_2025"]["forecast"]["days"]
+        st.caption(f"Drag the handles under the chart to zoom in. The daily charts leave out {scored - int(P.pm25_actual.notna().sum())} of the {scored:,} scored days, because no AQI was available for them."
+                   + (" Mumbai's line ends on 14 June 2025, because we dropped the last 200 rows of the data." if c == "Mumbai" else ""))
         a, b = st.columns(2)
         with a:
             ui.chart(charts.actual_vs_forecast(P), "avf")

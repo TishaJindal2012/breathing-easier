@@ -78,7 +78,7 @@ def page():
         st.caption("Dotted line: the safe daily limit, 60 µg/m³. Periods with too few readings are left blank. With a season filter on, yearly bars need 240 valid days and may disappear.")
         k = data.table("kruskal").query("data == 'Delhi'").set_index("difference between")
         ui.meaning(f"The same winter peaks return every year. In Delhi, seven years of data show no statistically significant change once the season is removed (p = {k.loc['year (season removed)', 'p (Holm-corrected)']:.2f}). "
-                   "Mumbai's average nearly halved between 2023 and 2025, but that station has large gaps, so we would not call it a policy success without checking other stations.")
+                   "Mumbai's average fell by about a third between 2023 and 2024, but that station has large gaps, so we would not call it a policy success without checking other stations. Mumbai's data ends on 14 June 2025.")
     with tabs[1]:
         ui.chart(charts.month_heat(data.month_profile(f)), "month")
         ui.chart(charts.poor_by_month(f), "poor_month"); ui.chart(charts.category_share(f), "share")
@@ -124,7 +124,7 @@ def page():
         dw = data.table("diwali")
         st.subheader("Does Diwali show up?")
         ui.chart(charts.diwali(dw), "diwali")
-        ui.source("Notebook 3. Middle change across seven Diwalis, compared with the week before. Day 0 is Diwali. Red bars: Diwali and the day after.")
+        ui.source("Notebook 3. Middle change across seven Diwalis (six in Mumbai), compared with the week before. Day 0 is Diwali. Red bars: Diwali and the day after.")
         ui.meaning(f"Chennai jumps to about {1 + dw.loc['Chennai', '0'] / 100:.0f} times its normal level for one day, then recovers. In Delhi the rise stays for days, because Diwali falls at the start of winter smog and crop burning. The two effects cannot be separated here.")
     with tabs[5]:
         st.caption("From Notebook 5. The sidebar filters do not change these results.")

@@ -64,6 +64,7 @@ def page():
 - **In 2026 the warning may be no better than the simple guess.** Its lead is small and could be chance
 - **The 2024–2025 results were looked at twice.** The 2026 test was run once
 - **Sensors failed in 2026.** Chennai's was stuck most of the year, and Mumbai's was silent from June to September
+- **Mumbai's 2025 data is short.** It ends on 14 June, because we dropped the last 200 rows as our professor asked
 - **Our AQI is close to the official one but not identical,** because lead is not in the files
 - **Patterns are not proof of cause**
 """)
