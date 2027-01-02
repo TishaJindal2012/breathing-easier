@@ -9,7 +9,16 @@
   "seed": 42,
   "train_end": 2023
  },
- "result_2026": {
+ "dropped_test_days": {
+  "count": 200,
+  "from_city": "Kolkata",
+  "from_date": "2026-11-29",
+  "by_city": {
+   "Mumbai": 170,
+   "Kolkata": 30
+  }
+ },
+ "result_2026_all_days": {
   "forecast": {
    "days": 1218,
    "average PM2.5": 60.218537495971084,
@@ -20,7 +29,7 @@
    "MAE model": 11.303345621667027,
    "R\u00b2 model": 0.8518000498657295,
    "likely range": [
-    12.465758536707014,
+    12.465758536707003,
     28.286643724284026
    ]
   },
@@ -54,18 +63,63 @@
    "warnings on fine days": 33
   }
  },
+ "result_2026": {
+  "forecast": {
+   "days": 1018,
+   "average PM2.5": 64.3089850525489,
+   "RMSE simple guess": 24.54092330154964,
+   "RMSE model": 19.427750603927937,
+   "better (%)": 20.83529064816738,
+   "MAE simple guess": 14.502484844734706,
+   "MAE model": 12.359634122534196,
+   "R\u00b2 model": 0.8438186622600886,
+   "likely range": [
+    12.188151279977399,
+    28.530884673670254
+   ]
+  },
+  "warning model": {
+   "days": 1046,
+   "bad days": 242,
+   "caught": 197,
+   "missed": 45,
+   "false alarms": 45,
+   "recall": 0.8140495867768595,
+   "precision": 0.8140495867768595,
+   "ROC AUC": 0.9610470375395749
+  },
+  "warning simple guess": {
+   "days": 1046,
+   "bad days": 242,
+   "caught": 193,
+   "missed": 49,
+   "false alarms": 51,
+   "recall": 0.7975206611570248,
+   "precision": 0.7909836065573771
+  },
+  "fewer mistakes than simple guess": 10,
+  "fewer mistakes, likely range": [
+   -6.0,
+   26.0
+  ],
+  "turning days": {
+   "turning days": 49,
+   "warned": 14,
+   "warnings on fine days": 28
+  }
+ },
  "result_2024_2025": {
   "forecast": {
    "days": 3096,
    "average PM2.5": 54.5286055991092,
    "RMSE simple guess": 24.782727959520837,
-   "RMSE model": 20.823121972999687,
-   "better (%)": 15.977280600378696,
+   "RMSE model": 20.82312197299969,
+   "better (%)": 15.977280600378684,
    "MAE simple guess": 11.979551419582725,
    "MAE model": 10.304209016520277,
    "R\u00b2 model": 0.895662404252927,
    "likely range": [
-    7.43443787487785,
+    7.434437874877861,
     23.183429833027855
    ]
   },
@@ -108,25 +162,18 @@
    "better (%)": 24.251363486464996
   },
   "Kolkata": {
-   "days": 345.0,
-   "average PM2.5": 50.68705408406805,
-   "RMSE simple guess": 12.78377897524975,
-   "RMSE model": 11.317686582995117,
-   "better (%)": 11.468380320819726
-  },
-  "Mumbai": {
-   "days": 170.0,
-   "average PM2.5": 32.38049181795713,
-   "RMSE simple guess": 8.673112188807464,
-   "RMSE model": 7.428811434425091,
-   "better (%)": 14.346646593458413
+   "days": 315.0,
+   "average PM2.5": 47.97487422685144,
+   "RMSE simple guess": 12.587082407368692,
+   "RMSE model": 11.32718041078967,
+   "better (%)": 10.009483975742107
   },
   "Chennai": {
    "days": 69.0,
    "average PM2.5": 42.56133969305244,
    "RMSE simple guess": 8.233592090574817,
-   "RMSE model": 7.896028999042022,
-   "better (%)": 4.0998277279149065
+   "RMSE model": 7.896028999042023,
+   "better (%)": 4.099827727914896
   },
   "Bengaluru": {
    "days": 286.0,
@@ -149,26 +196,15 @@
    "false alarms, simple guess": 29.0
   },
   "Kolkata": {
-   "days": 350.0,
-   "bad days": 33.0,
-   "caught": 21.0,
-   "missed": 12.0,
-   "false alarms": 12.0,
-   "recall": 0.6363636363636364,
-   "precision": 0.6363636363636364,
-   "caught by simple guess": 16.0,
-   "false alarms, simple guess": 16.0
-  },
-  "Mumbai": {
-   "days": 145.0,
-   "bad days": 0.0,
-   "caught": 0.0,
-   "missed": 0.0,
-   "false alarms": 0.0,
-   "recall": NaN,
-   "precision": NaN,
-   "caught by simple guess": 0.0,
-   "false alarms, simple guess": 0.0
+   "days": 320.0,
+   "bad days": 25.0,
+   "caught": 15.0,
+   "missed": 10.0,
+   "false alarms": 8.0,
+   "recall": 0.6,
+   "precision": 0.6521739130434783,
+   "caught by simple guess": 12.0,
+   "false alarms, simple guess": 13.0
   },
   "Chennai": {
    "days": 80.0,
