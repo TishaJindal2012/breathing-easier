@@ -18,7 +18,7 @@ The models learned from 2019–2023. We first tested them on 2024–2025. Then w
 | Warnings that were right (precision) | 89% | 85% | **81%** | 78% |
 | Missed bad days | 58 | 73 | **47** | 53 |
 | False alarms | 53 | 73 | **49** | 54 |
-| PM2.5 forecast error (RMSE, µg/m³) | 20.4 (16% lower) | 24.3 | **18.1** (21% lower) | 22.8 |
+| PM2.5 forecast error (RMSE, µg/m³) | 20.8 (16% lower) | 24.8 | **18.1** (21% lower) | 22.8 |
 
 The simple guess is "tomorrow will be the same as today".
 
@@ -48,6 +48,7 @@ The **Dark mode** switch is in the sidebar. The site first follows your device's
 
 - **Source:** Central Pollution Control Board (CPCB), Government of India, [CAAQMS Data Repository](https://airquality.cpcb.gov.in/ccr/), downloaded 30 December 2026.
 - **Coverage:** hourly readings, 2019–2025 for the study and 1 January to 29 December 2026 for the clean test, one station per city: Anand Vihar (Delhi), Victoria (Kolkata), Colaba (Mumbai), Velachery (Chennai), Silk Board (Bengaluru).
+- **Last 200 rows dropped:** our professor asked us to drop the last 200 rows of the daily table and update every result. They were Mumbai, 15 June to 31 December 2025. The table went from 12,785 to 12,585 rows, and Mumbai's data now ends on 14 June 2025.
 - This repository holds the **cleaned daily data**, not the raw hourly files (35 for 2019–2025, 5 for 2026). To rerun Notebook 1, download the raw files from CPCB and follow the steps inside it.
 
 ## Run it on your computer
