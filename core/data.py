@@ -10,7 +10,7 @@ from core.config import AQI_CATS, CITIES, DATA, SEASON, SEASONS
 
 @st.cache_data(show_spinner="Loading daily data")
 def daily() -> pd.DataFrame:
-    """One row per city per day, 2019-2025 (output of Notebook 2)."""
+    """One row per city per day, 2019-2025, without the last 200 rows (output of Notebook 2)."""
     d = pd.read_csv(DATA / "aq_daily_clean.csv.gz", parse_dates=["date"])
     d["year"], d["month"] = d.date.dt.year, d.date.dt.month
     d["season"] = pd.Categorical(d.month.map(SEASON), SEASONS, ordered=True)
