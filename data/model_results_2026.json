@@ -11,7 +11,7 @@
  },
  "result_2026": {
   "forecast": {
-   "days": 1218,
+   "days": 1018,
    "average PM2.5": 60.218537495971084,
    "RMSE simple guess": 22.78550196802376,
    "RMSE model": 18.062557183751913,
