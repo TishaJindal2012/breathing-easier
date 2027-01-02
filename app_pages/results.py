@@ -17,6 +17,9 @@ def _clean_test(N):
     st.markdown("We looked at the 2024–2025 results twice while building the model. So we locked everything, then tested **once** on 2026, a year we had never looked at. "
                 "The models still learned from 2019–2023 only. The data runs from 1 January to 29 December 2026.")
     lo, hi = f["likely range"]; a, b = new["fewer mistakes, likely range"]
+    cut, full = N["dropped_test_days"], N["result_2026_all_days"]; tested = [c for c in CITIES if c in N["city_warning"]]
+    st.info(f"**Last {cut['count']} test days dropped.** After the test had been run, we dropped the last {cut['count']} test days of 2026 ({full['forecast']['days']:,} before, {f['days']:,} now): all {cut['by_city']['Mumbai']} days of Mumbai, and the last {cut['by_city']['Kolkata']} of Kolkata, from 29 November. "
+            f"So this test covers four cities. On all days the result was almost the same: PM2.5 error {full['forecast']['better (%)']:.1f}% lower and {full['warning model']['recall']:.1%} of bad days caught.")
     ui.kpis([("PM2.5 error cut", f"{f['better (%)']:.0f}%", f"Lower error (RMSE) than the simple guess. Likely range {lo:.0f}% to {hi:.0f}%.", GOOD if f["better (%)"] >= 15 else WARN), ("Bad days caught", ui.pct(m["recall"]), f"Recall. Simple guess: {g['recall']:.0%}", _recall_tone(m["recall"])),
              ("Warnings that were right", ui.pct(m["precision"]), f"Precision. Simple guess: {g['precision']:.0%}"), ("Turning days caught", f"{T['warned']} of {T['turning days']}", "Days when the air went from fine to Poor. The simple guess can never catch these.", _recall_tone(T["warned"] / T["turning days"]))])
     st.caption("Green: target met, or at least 80% caught. Orange: 50% to 80%. Red: under 50%. Blue: no target was set.")
@@ -28,17 +31,17 @@ def _clean_test(N):
     ui.meaning(f"**The PM2.5 forecast held up.** It beat the simple guess by {f['better (%)']:.0f}%, and even the low end of the likely range is {lo:.0f}%. "
                f"**The Poor-day warning got weaker.** It made {new['fewer mistakes than simple guess']} fewer mistakes than the simple guess, but the likely range runs from {-a:.0f} more to {b:.0f} fewer. So we cannot be sure it is really better.")
     st.subheader("City by city")
-    w = pd.DataFrame(N["city_warning"]).T.reindex(CITIES)
+    w = pd.DataFrame(N["city_warning"]).T.reindex(tested)
     w.insert(0, "PM2.5 better by", pd.DataFrame(N["city_forecast"]).T["better (%)"])
     w = w[["PM2.5 better by", "days", "bad days", "caught", "caught by simple guess", "false alarms", "false alarms, simple guess", "recall"]]
     w.columns = ["PM2.5 better by", "Days", "Bad days", "Caught", "Caught (guess)", "False alarms", "False alarms (guess)", "Recall"]
     ui.table(w, {c: "{:.0f}" for c in w.columns} | {"PM2.5 better by": "{:.1f}%", "Recall": "{:.0%}"}, {"Recall": _recall_tone})
-    st.caption("(guess) means the simple guess: tomorrow is the same as today. A dash means there were no bad days to catch.")
+    st.caption("(guess) means the simple guess: tomorrow is the same as today. Mumbai is missing because its test days were dropped.")
     D, K, B = (w.loc[c] for c in ("Delhi", "Kolkata", "Bengaluru"))
     ui.meaning(f"**Delhi:** the model caught {D['Recall']:.0%} of bad days, but the simple guess caught almost as many ({D['Caught (guess)']:.0f} against {D['Caught']:.0f}). "
                f"**Kolkata:** it caught {K['Caught']:.0f} of {K['Bad days']:.0f} ({K['Recall']:.0%}), below our 80% target, so we no longer call the warning proven there. "
                f"**Bengaluru:** only {B['Caught']:.0f} of {B['Bad days']:.0f}. Do not rely on it there.")
-    c = st.segmented_control("City", CITIES, default="Delhi", key="new_city") or "Delhi"
+    c = st.segmented_control("City", tested, default="Delhi", key="new_city") or "Delhi"
     Q = data.predictions_2026()
     ui.chart(charts.forecast(Q[Q.city == c]), "forecast_2026")
     ui.key()
@@ -46,7 +49,7 @@ def _clean_test(N):
 **Sensor problems in 2026**
 
 - **Chennai:** the PM2.5 sensor was stuck for most of the year. In April it gave only 14 different values in 691 hours. Only {w.loc['Chennai', 'Days']:.0f} days could be scored, so Chennai was not really tested.
-- **Mumbai:** no PM2.5 readings from June to September, and no bad days in the days we could score.
+- **Mumbai:** no PM2.5 readings from June to September. Its other test days are in the 200 we dropped, so it is not tested in 2026.
 """)
     ui.source("Notebook 6. Gaps in the chart are days without enough valid readings.")
 

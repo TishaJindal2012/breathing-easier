@@ -24,9 +24,9 @@ def page():
         ("Forecast error cut", f"{f['better (%)']:.0f}%", f"Lower PM2.5 error (RMSE) than simply saying 'tomorrow will be like today'. In 2024–2025: {reg['Better than naive (%)']:.0f}%.", GOOD if f["better (%)"] >= 15 else WARN, "Target: 15%"),
         ("Bad days caught early", ui.pct(m["recall"]), f"Share of 'Poor or worse' days in 2026 that got a warning the day before (recall). In 2024–2025: {clf['Recall']:.0%}.", GOOD if m["recall"] >= .8 else WARN, "Target: 80%"),
         ("Warnings that were right", ui.pct(m["precision"]), f"Of all warnings given in 2026, the share followed by a 'Poor or worse' day (precision). In 2024–2025: {clf['Precision']:.0%}.", None, "No target set"),
-        ("City-days tested", f"{f['days']:,}", f"PM2.5 forecasts we could check in 2026, across the five cities. The study itself uses {d.pm25.notna().sum():,} city-days from 2019–2025.", None, "Five cities, 2026"),
+        ("City-days tested", f"{f['days']:,}", f"PM2.5 forecasts we checked in 2026, in four cities. We dropped the last 200 test days, which included all of Mumbai. The study itself uses {d.pm25.notna().sum():,} city-days from 2019–2025.", None, "Four cities, 2026"),
     ])
-    st.caption(f"Green means the target was met. We locked the models, then tested them once on 2026, a year we had never looked at. For fairness: just repeating today's status already catches {g['recall']:.0%} of bad days, "
+    st.caption(f"Green means the target was met. We locked the models, then tested them once on 2026, a year we had never looked at. Afterwards we dropped the last 200 test days, so Mumbai is not in this test. For fairness: just repeating today's status already catches {g['recall']:.0%} of bad days, "
                f"because bad days come in runs. The PM2.5 forecast is clearly better than that simple guess. The warning is only slightly better ({m['missed'] + m['false alarms']} mistakes against {g['missed'] + g['false alarms']}), "
                "and we cannot be sure that gap is real. The Results page has the details, city by city.")
 

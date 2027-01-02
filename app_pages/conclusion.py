@@ -60,11 +60,12 @@ def page():
 - **One station per city.** Anand Vihar is a pollution hotspot and Colaba is by the sea. Results describe those places, not whole cities
 - **No weather forecast.** This is probably why sudden changes are missed
 - **The warning comes at the end of the day,** because it uses readings up to midnight
-- **The warning is not proven outside Delhi.** Kolkata fell below our target in 2026, and the other cities had too few bad days or caught too few
+- **The warning is not proven outside Delhi.** Kolkata fell below our target in 2026, Bengaluru and Chennai had few bad days and caught few, and Mumbai was not tested
 - **In 2026 the warning may be no better than the simple guess.** Its lead is small and could be chance
 - **The 2024–2025 results were looked at twice.** The 2026 test was run once
 - **Sensors failed in 2026.** Chennai's was stuck most of the year, and Mumbai's was silent from June to September
 - **Mumbai's 2025 data is short.** It ends on 14 June, because we dropped the last 200 rows as our professor asked
+- **Mumbai is not in the 2026 test.** After the test we also dropped its last 200 days: all of Mumbai, and Kolkata from 29 November. The result hardly changed
 - **Our AQI is close to the official one but not identical,** because lead is not in the files
 - **Patterns are not proof of cause**
 """)
