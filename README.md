@@ -14,20 +14,21 @@ The models learned from 2019–2023. We first tested them on 2024–2025. Then w
 
 | | 2024–2025: model | 2024–2025: simple guess | **2026: model** | 2026: simple guess |
 |---|---|---|---|---|
-| Bad-air days caught (recall) | 88% | 85% | **81%** | 79% |
-| Warnings that were right (precision) | 89% | 85% | **81%** | 78% |
-| Missed bad days | 58 | 73 | **47** | 53 |
-| False alarms | 53 | 73 | **49** | 54 |
-| PM2.5 forecast error (RMSE, µg/m³) | 20.8 (16% lower) | 24.8 | **18.1** (21% lower) | 22.8 |
+| Bad-air days caught (recall) | 88% | 85% | **81%** | 80% |
+| Warnings that were right (precision) | 89% | 85% | **81%** | 79% |
+| Missed bad days | 58 | 73 | **45** | 49 |
+| False alarms | 53 | 73 | **45** | 51 |
+| PM2.5 forecast error (RMSE, µg/m³) | 20.8 (16% lower) | 24.8 | **19.4** (21% lower) | 24.5 |
 
 The simple guess is "tomorrow will be the same as today".
 
 **Please read these with care.**
 
-- The PM2.5 forecast is clearly better than the simple guess (likely range in 2026: 12% to 28%).
+- The PM2.5 forecast is clearly better than the simple guess (likely range in 2026: 12% to 29%).
 - The bad-day warning is only slightly better in 2026, and the gap could be chance.
-- The warning caught 88% of bad days in Delhi, but only 64% in Kolkata. It is not proven outside Delhi.
+- The warning caught 88% of bad days in Delhi, but only 60% in Kolkata. It is not proven outside Delhi.
 - Chennai's PM2.5 sensor was stuck for most of 2026, and Mumbai's was silent from June to September.
+- After the 2026 test had been run, we dropped its last 200 test days (1,218 before, 1,018 now): all of Mumbai, and Kolkata from 29 November. So the 2026 test covers four cities. On all days the result was 20.7% lower error and 81.2% of bad days caught.
 - We looked at the 2024–2025 results twice, because we added evening readings after the first result. That is why we ran the 2026 test.
 
 ## Pages
